@@ -1,8 +1,8 @@
 
 
-const Image = ({imgSrc , className}) => {
+const Image = ({imgSrc , className, imgAlt, alt, ...rest}) => {
     return (
-        <img className={`${className} w-fit`} src={imgSrc} alt="" loading="lazy"/>
+        <img {...rest} className={`${className} w-fit`} src={imgSrc} alt={imgAlt ?? alt ?? ""} loading="lazy"/>
     )
 }
 

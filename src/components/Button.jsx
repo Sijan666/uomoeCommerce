@@ -1,8 +1,8 @@
 
 
-const Button = ({btnText , className , onClick}) => {
+const Button = ({btnText , className , onClick, type = "button", disabled, ...rest}) => {
     return (
-        <button className={`cursor-pointer duration-500 ${className}`} onClick={onClick}>{btnText}</button>
+        <button type={type} disabled={disabled} className={`cursor-pointer duration-500 ${className}`} onClick={onClick} {...rest}>{btnText}</button>
     )
 }
 

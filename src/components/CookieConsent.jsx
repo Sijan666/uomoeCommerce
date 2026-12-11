@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Button from './Button';
 
 const CookieConsent = () => {
     const [isVisible, setIsVisible] = useState(() => {
@@ -19,12 +20,10 @@ const CookieConsent = () => {
             In order to provide you a personalized shopping experience, our site uses cookies. 
             By continuing to use this site, you are agreeing to our cookie policy.
         </p>
-        <button
+        <Button btnText="ACCEPT"
             onClick={handleAccept}
             className="w-full bg-[#555555] py-2.5 text-xs font-bold tracking-widest text-white transition-colors hover:bg-gray-400"
-        >
-            ACCEPT
-        </button>
+        />
         </div>
     );
 };
