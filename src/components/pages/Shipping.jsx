@@ -1,14 +1,37 @@
 
-import { useState } from 'react';
-import Button from '../Button'
-import Container from '../Container'
-import { Link } from 'react-router-dom';
+import { useRef, useState } from "react";
+import Button from "../Button";
+import Container from "../Container";
+import { useNavigate } from "react-router-dom";
+import { useShop } from '../../context/ShopContext';
 
 
 
 const Shipping = () => {
 
     const [selectedMethod, setSelectedMethod] = useState("bank");
+    const [formError, setFormError] = useState("");
+    const formRef = useRef(null);
+    const navigate = useNavigate();
+    const { placeOrder, cart, subtotal, discount, coupon, total, shipping, shippingCost, setShipping, user, addresses, saveAddresses } = useShop();
+
+    const billing = addresses.billing || {};
+    const submitOrder = () => {
+        if (!formRef.current?.reportValidity()) {
+            setFormError("Please complete all required billing details.");
+            return;
+        }
+        if (!cart.length) {
+            setFormError("Your cart is empty.");
+            return;
+        }
+        const formData = new FormData(formRef.current);
+        const customer = Object.fromEntries(formData.entries());
+        const order = placeOrder({ ...customer, paymentMethod: selectedMethod });
+        if (!order) return;
+        saveAddresses({ billing: customer, shipping: addresses.shipping || customer });
+        navigate("/receivedOrder", { state: { order } });
+    };
 
     return (
         <>
@@ -46,17 +69,17 @@ const Shipping = () => {
                         <div className="left lg:w-[930px] w-full">
                             <h3 className='text-base font-medium font-Jost text-[#222222]'>BILLING DETAILS</h3>
                             {/* form */}
-                            <form>
+                            <form id="checkout-form" ref={formRef}>
                                 <div className="mt-8.5 flex flex-col gap-7.5">
                                     <div className="flex flex-col lg:flex-row items-center gap-7.5">
                                         {/* first name */}
                                         <div className="input-container w-full md:w-[450px]">
-                                            <input type="text" id="myInput" placeholder=" " className="input"/>
+                                            <input type="text" name="firstName" required defaultValue={billing.firstName || user?.name?.split(" ")[0] || ""} id="myInput" placeholder=" " className="input"/>
                                             <label htmlFor="myInput" className="label">First Name</label>
                                         </div>
                                         {/* last name */}
                                         <div className="input-container w-full md:w-[450px]">
-                                            <input type="text" id="myInput" placeholder=" " className="input"/>
+                                            <input type="text" name="lastName" required defaultValue={billing.lastName || user?.name?.split(" ").slice(1).join(" ") || ""} id="myInput" placeholder=" " className="input"/>
                                             <label htmlFor="myInput" className="label">Last Name</label>
                                         </div>
                                     </div>
@@ -68,7 +91,7 @@ const Shipping = () => {
                                     {/* countrry */}
                                     <div className="select-container">
                                         <select 
-                                            id="country" required defaultValue="" className="select">
+                                            id="country" name="country" required defaultValue={billing.country || ""} className="select">
                                             <option value="" disabled hidden></option>
                                             <option value="Turkey">Turkey</option>
                                             <option value="Bangladesh">Bangladesh</option>
@@ -78,32 +101,32 @@ const Shipping = () => {
                                     </div>
                                     {/* street */}
                                     <div className="input-container w-full">
-                                        <input type="text" id="myInput" placeholder=" " className="input"/>
+                                        <input type="text" name="street" required defaultValue={billing.street || ""} id="myInput" placeholder=" " className="input"/>
                                         <label htmlFor="myInput" className="label">Street Address *</label>
                                     </div>
                                     {/* town */}
                                     <div className="input-container w-full">
-                                        <input type="text" id="myInput" placeholder=" " className="input"/>
+                                        <input type="text" name="city" required defaultValue={billing.city || ""} id="myInput" placeholder=" " className="input"/>
                                         <label htmlFor="myInput" className="label">Town / City *</label>
                                     </div>
                                     {/* postcode */}
                                     <div className="input-container w-full">
-                                        <input type="text" id="myInput" placeholder=" " className="input"/>
+                                        <input type="text" name="postcode" required defaultValue={billing.postcode || ""} id="myInput" placeholder=" " className="input"/>
                                         <label htmlFor="myInput" className="label">Postcode / ZIP *</label>
                                     </div>
                                     {/* province */}
                                     <div className="input-container w-full">
-                                        <input type="text" id="myInput" placeholder=" " className="input"/>
+                                        <input type="text" name="province" required defaultValue={billing.province || ""} id="myInput" placeholder=" " className="input"/>
                                         <label htmlFor="myInput" className="label">Province *</label>
                                     </div>
                                     {/* phone */}
                                     <div className="input-container w-full">
-                                        <input type="number" id="myInput" placeholder=" " className="input"/>
+                                        <input type="tel" name="phone" required defaultValue={billing.phone || ""} id="myInput" placeholder=" " className="input"/>
                                         <label htmlFor="myInput" className="label">Phone *</label>
                                     </div>
                                     {/* mail */}
                                     <div className="input-container w-full">
-                                        <input type="email" id="myInput" placeholder=" " className="input"/>
+                                        <input type="email" name="email" required defaultValue={billing.email || user?.email || ""} id="myInput" placeholder=" " className="input"/>
                                         <label htmlFor="myInput" className="label">Your Mail</label>
                                     </div>
                                     <div className="btns">
@@ -131,29 +154,26 @@ const Shipping = () => {
                                     <h3 className='text-[14px] font-Jost font-medium text-[#222222]'>PRODUCT</h3>
                                     <h3 className='text-[14px] font-Jost font-medium text-[#222222]'>$SUBTOTAL</h3>
                                 </div>
-                                <div className="flex justify-between md:gap-x-[134px] pb-[13px] pt-[15px] ">
-                                    <h3 className='text-[14px] font-Jost font-medium text-[#767676]'>Zessi Dresses x2</h3>
-                                    <h3 className='text-[14px] font-Jost font-medium text-[#767676]'>$32.50</h3>
-                                </div>
-                                <div className="flex justify-between md:gap-x-[134px] pb-4  border-b border-[#E4E4E4]">
-                                    <h3 className='text-[14px] font-Jost font-medium text-[#767676]'>Kirby T-Shirt</h3>
-                                    <h3 className='text-[14px] font-Jost font-medium text-[#767676]'>$29.90</h3>
-                                </div>
+                                {cart.map((item)=><div key={`${item.id}-${item.size}-${item.color}`} className="flex justify-between md:gap-x-[134px] pb-[13px] pt-[15px]"><h3 className='text-[14px] font-Jost font-medium text-[#767676]'>{item.title} x{item.quantity}</h3><h3 className='text-[14px] font-Jost font-medium text-[#767676]'>${(item.price*item.quantity).toFixed(2)}</h3></div>)}
                                 <div className="flex justify-between items-center pb-[13px] pt-3.5 border-b border-[#E4E4E4]">
                                     <h3 className='text-[14px] font-Jost font-medium text-[#222222]'>SUBTOTAL</h3>
-                                    <h3 className='text-[14px] font-Jost font-medium text-[#222222]'>$89.90</h3>
+                                    <h3 className='text-[14px] font-Jost font-medium text-[#222222]'>${subtotal.toFixed(2)}</h3>
+                                </div>
+                                <div className="flex justify-between items-center pb-[13px] pt-3.5 border-b border-[#E4E4E4]">
+                                    <h3 className='text-[14px] font-Jost font-medium text-[#222222]'>DISCOUNT {coupon ? `(${coupon})` : ""}</h3>
+                                    <h3 className='text-[14px] font-Jost font-medium text-[#222222]'>-${discount.toFixed(2)}</h3>
                                 </div>
                                 <div className="flex justify-between items-center pb-[13px] pt-3.5 border-b border-[#E4E4E4]">
                                     <h3 className='text-[14px] font-Jost font-medium text-[#222222]'>SHIPPING</h3>
-                                    <h3 className='text-[14px] font-Jost text-[#222222]'>Free shipping</h3>
+                                    <h3 className='text-[14px] font-Jost text-[#222222]'><select value={shipping} onChange={(event)=>setShipping(event.target.value)} className="bg-transparent"><option>Free</option><option>Flat Rate</option><option>Local Pickup</option></select> (${shippingCost.toFixed(2)})</h3>
                                 </div>
                                 <div className="flex justify-between items-center pb-[13px] pt-3.5 border-b border-[#E4E4E4]">
                                     <h3 className='text-[14px] font-Jost font-medium text-[#222222]'>VAT</h3>
-                                    <h3 className='text-[14px] font-Jost font-medium text-[#222222]'>$19</h3>
+                                    <h3 className='text-[14px] font-Jost font-medium text-[#222222]'>$0.00</h3>
                                 </div>
                                 <div className="flex justify-between items-center pt-[15px]">
                                     <h3 className='text-[14px] font-Jost font-medium text-[#222222]'>TOTAL</h3>
-                                    <h3 className='text-[14px] font-Jost font-medium text-[#222222]'>$1319</h3>
+                                    <h3 className='text-[14px] font-Jost font-medium text-[#222222]'>${total.toFixed(2)}</h3>
                                 </div>
                             </div>
                             <div className="mt-5 pt-[42px] pr-[31px] pb-[26px] pl-[41px] border border-[#222222]">
@@ -229,9 +249,8 @@ const Shipping = () => {
                                 </div>
                             </div>
                             <div className="mt-5">
-                                <Link to={'/receivedOrder'}>
-                                    <Button btnText={'PLACE ORDER'} className={'text-[14px] w-full font-Jost font-medium text-white bg-[#222222] md:pr-[163px] md:pl-[164px] pt-[21px] pb-[15px]'}/>
-                                </Link>
+                                {formError && <p role="alert" className="mb-3 text-sm font-Jost text-[#C32929]">{formError}</p>}
+                                <Button type="button" onClick={submitOrder} btnText={'PLACE ORDER'} className={'text-[14px] w-full font-Jost font-medium text-white bg-[#222222] md:pr-[163px] md:pl-[164px] pt-[21px] pb-[15px]'}/>
                             </div>
                         </div>
                     </div>
