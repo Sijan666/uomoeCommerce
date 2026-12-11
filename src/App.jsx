@@ -34,7 +34,9 @@ function App() {
           <Route path="/" element={<RootLayouts />}>
             <Route index element={<Home />} />
             <Route path="/blog" element={<Blog />} />
-            <Route path="/shop" element={<Shop />} />
+            <Route path="/shop" element={<ShopPage />} />
+            <Route path="/product" element={<Shop />} />
+            <Route path="/product/:slug" element={<Shop />} />
             <Route path="/contact" element={<ContactUs />} />
             <Route path="/about" element={<About />} />
             <Route path="/lookbook" element={<Lookbook />} />

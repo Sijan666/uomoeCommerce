@@ -1,83 +1,12 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import ProductforTrendy from "../ProductforTrendy";
 import shopListBackground from "/src/assets/shop_list_bg.png";
 import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
 import { MdKeyboardArrowLeft, MdKeyboardArrowRight } from "react-icons/md";
 import { RiEqualizerLine } from "react-icons/ri";
 import { IoClose } from "react-icons/io5";
-import product from '../../assets/productImage.png'
-
-// ── Data ──────────────────────────────────────────────────────────────────────
-const products = [
-  {
-    id: 1,
-    productImg: product,
-    productType: "Dresses",
-    productTitle: "Calvin Shorts",
-    productPrice: "$62",
-    badge: "-47%",
-  },
-  {
-    id: 2,
-    productImg: product,
-    productType: "Dresses",
-    productTitle: "Kirby T-Shirt",
-    productPrice: "$17",
-  },
-  {
-    id: 3,
-    productImg: product,
-    productType: "Dresses",
-    productTitle: "Cafeknit Shawl",
-    productPrice: "$120",
-    offerPrice: "$99",
-    badge: "NEW",
-  },
-  {
-    id: 4,
-    productImg: product,
-    productType: "Dresses",
-    productTitle: "Shirt In Botanical Cheetah Print",
-    productPrice: "$62",
-  },
-  {
-    id: 5,
-    productImg: product,
-    productType: "Dresses",
-    productTitle: "Cotton Jersey T-Shirt",
-    productPrice: "$17",
-  },
-  {
-    id: 6,
-    productImg: product,
-    productType: "Dresses",
-    productTitle: "Zara Dresses",
-    productPrice: "$120",
-    offerPrice: "$99",
-  },
-  {
-    id: 7,
-    productImg: product,
-    productType: "Dresses",
-    productTitle: "Shirt In Botanical Cheetah Print",
-    productPrice: "$62",
-  },
-  {
-    id: 8,
-    productImg: product,
-    productType: "Dresses",
-    productTitle: "Cotton Jersey T-Shirt",
-    productPrice: "$17",
-  },
-  {
-    id: 9,
-    productImg: product,
-    productType: "Dresses",
-    productTitle: "Zora Dresses",
-    productPrice: "$120",
-    offerPrice: "$99",
-  },
-];
+import { useShop } from "../../context/ShopContext";
 
 const navItems = [
   "#StayHome",
@@ -90,7 +19,7 @@ const navItems = [
   "Accessories",
   "Shoes",
 ];
-const categories = [
+const fallbackCategories = [
   "Dresses",
   "Sweatshirts",
   "Jackets",
@@ -114,15 +43,6 @@ const colorsList = [
   "#BFDCC4",
 ];
 const sizesList = ["XS", "S", "M", "L", "XL", "XXL"];
-const brandsList = [
-  { name: "Adidas", count: 3 },
-  { name: "Balmain", count: 7 },
-  { name: "Balenciaga", count: 10 },
-  { name: "Burberry", count: 37 },
-  { name: "Kenzo", count: 93 },
-  { name: "Givenchy", count: 1077 },
-  { name: "Zara", count: 44 },
-];
 
 // ── Collapsible Filter Section ────────────────────────────────────────────────
 const FilterSection = ({ title, children, className = "" }) => {
@@ -162,14 +82,27 @@ const SidebarContent = ({
   setBrandSearch,
   priceMax,
   setPriceMax,
+  categories,
+  brandsList,
+  selectedCategory,
+  setSelectedCategory,
+  clearFilters,
 }) => (
   <div className="flex flex-col gap-y-10 lg:gap-y-15">
+    <button
+      type="button"
+      onClick={clearFilters}
+      className="text-left text-[14px] font-Jost text-[#222222] cursor-pointer"
+    >
+      Clear Filters
+    </button>
     <FilterSection title="Product Categories">
       <ul className="space-y-3 py-1 mt-[13px]">
         {categories.map((c) => (
           <li
             key={c}
-            className="text-[14px] font-regular font-Jost text-[#222222] cursor-pointer hover:text-[#767676] transition-colors"
+            onClick={() => setSelectedCategory(selectedCategory === c ? "" : c)}
+            className={`text-[14px] font-regular font-Jost text-[#222222] cursor-pointer hover:text-[#767676] transition-colors ${selectedCategory === c ? "font-medium underline" : ""}`}
           >
             {c}
           </li>
@@ -280,16 +213,37 @@ const SidebarContent = ({
 
 // ── Main Shop Page ────────────────────────────────────────────────────────────
 const ShopPage = () => {
+  const { products: catalogProducts, categories: shopCategories } = useShop();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const searchQuery = (searchParams.get("search") || "").trim().toLowerCase();
+  const categoryQuery = (searchParams.get("category") || "").trim().toLowerCase();
+  const quickFilter = (searchParams.get("filter") || "").trim().toLowerCase();
   const [activeNav, setActiveNav] = useState("Shoes");
   const [selectedColors, setSelectedColors] = useState([]);
   const [selectedSize, setSelectedSize] = useState(null);
   const [selectedBrands, setSelectedBrands] = useState([]);
   const [priceMax, setPriceMax] = useState(537);
-  const [sort, setSort] = useState("DEFAULT SORTING");
+  const [sort, setSort] = useState("FEATURED");
   const [viewMode, setViewMode] = useState(3);
-  const [activePage, setActivePage] = useState(2);
+  const [activePage, setActivePage] = useState(1);
   const [brandSearch, setBrandSearch] = useState("");
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const itemsPerPage = 12;
+  const categories = shopCategories.length ? shopCategories : fallbackCategories;
+  const categorySlug = (category) =>
+    String(category || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+  const brandsList = [
+    ...new Set(catalogProducts.map((item) => item.brand).filter(Boolean)),
+  ]
+    .sort((left, right) => left.localeCompare(right))
+    .map((name) => ({
+      name,
+      count: catalogProducts.filter((item) => item.brand === name).length,
+    }));
 
   const toggleColor = (c) =>
     setSelectedColors((prev) =>
@@ -300,6 +254,132 @@ const ShopPage = () => {
     setSelectedBrands((prev) =>
       prev.includes(b) ? prev.filter((x) => x !== b) : [...prev, b],
     );
+
+  const clearFilters = () => {
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete("category");
+    nextParams.delete("filter");
+    setSearchParams(nextParams);
+    setSelectedCategory("");
+    setSelectedColors([]);
+    setSelectedSize(null);
+    setSelectedBrands([]);
+    setPriceMax(937);
+    setBrandSearch("");
+    setActivePage(1);
+  };
+
+  useEffect(() => {
+    if (!categoryQuery) {
+      setSelectedCategory("");
+      return;
+    }
+
+    const matchingCategory = categories.find(
+      (category) => categorySlug(category) === categoryQuery,
+    );
+    setSelectedCategory(matchingCategory || categoryQuery);
+  }, [categoryQuery, categories]);
+
+  const filteredProducts = useMemo(() => {
+    const matchesSearch = (product) => {
+      if (!searchQuery) return true;
+      const searchableValues = [
+        product.title,
+        product.category,
+        product.brand,
+        ...(product.tags || []),
+      ];
+      return searchableValues.some((value) =>
+        String(value || "").toLowerCase().includes(searchQuery),
+      );
+    };
+
+    return catalogProducts.filter((product) => {
+      const price = Number(product.offerPrice ?? product.price) || 0;
+      const productColors = (product.colors || []).map((color) =>
+        String(color).toLowerCase(),
+      );
+      const productSizes = (product.sizes || []).map((size) =>
+        String(size).toLowerCase(),
+      );
+      const colorNames = {
+        "#0a2472": "blue",
+        "#d7bb4f": "yellow",
+        "#282828": "black",
+        "#b1d6e8": "blue",
+        "#9c7539": "brown",
+        "#d29b48": "orange",
+        "#e6ae95": "pink",
+        "#d76b67": "red",
+        "#bfdcc4": "green",
+      };
+      const selectedColorValues = selectedColors.flatMap((color) => [
+        color.toLowerCase(),
+        colorNames[color.toLowerCase()],
+      ]);
+
+      return (
+        matchesSearch(product) &&
+        (!selectedCategory ||
+          categorySlug(product.category) === categorySlug(selectedCategory)) &&
+        (!quickFilter ||
+          quickFilter !== "sale" ||
+          (product.offerPrice != null && product.offerPrice < product.price)) &&
+        price <= priceMax &&
+        (!selectedColors.length ||
+          selectedColorValues.some((color) => productColors.includes(color))) &&
+        (!selectedSize || productSizes.includes(selectedSize.toLowerCase())) &&
+        (!selectedBrands.length || selectedBrands.includes(product.brand))
+      );
+    });
+  }, [
+    catalogProducts,
+    searchQuery,
+    quickFilter,
+    selectedCategory,
+    priceMax,
+    selectedColors,
+    selectedSize,
+    selectedBrands,
+  ]);
+
+  const sortedProducts = useMemo(() => {
+    const sorted = [...filteredProducts];
+    if (quickFilter === "featured" || sort === "FEATURED") {
+      sorted.sort((left, right) => right.rating - left.rating);
+    } else if (quickFilter === "new") {
+      sorted.sort((left, right) => right.id - left.id);
+    } else if (sort === "PRICE: LOW TO HIGH") {
+      sorted.sort((left, right) => left.price - right.price);
+    } else if (sort === "PRICE: HIGH TO LOW") {
+      sorted.sort((left, right) => right.price - left.price);
+    } else if (sort === "NEWEST") {
+      sorted.sort((left, right) => right.id - left.id);
+    }
+    return sorted;
+  }, [filteredProducts, quickFilter, sort]);
+
+  const pageCount = Math.max(1, Math.ceil(sortedProducts.length / itemsPerPage));
+  const currentPage = Math.min(activePage, pageCount);
+  const pageProducts = sortedProducts.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage,
+  );
+
+  useEffect(() => {
+    setActivePage(1);
+  }, [
+    searchQuery,
+    categoryQuery,
+    quickFilter,
+    selectedCategory,
+    selectedColors,
+    selectedSize,
+    selectedBrands,
+    priceMax,
+    sort,
+  ]);
 
   // Responsive grid: respect the user's viewMode on desktop,
   // but cap at 2 cols on tablet and 1 col on mobile.
@@ -321,6 +401,11 @@ const ShopPage = () => {
     setBrandSearch,
     priceMax,
     setPriceMax,
+    categories,
+    brandsList,
+    selectedCategory,
+    setSelectedCategory,
+    clearFilters,
   };
 
   return (
@@ -417,7 +502,7 @@ const ShopPage = () => {
                   onChange={(e) => setSort(e.target.value)}
                   className="font-Jost font-medium text-[13px] sm:text-[14px] border-b-[3px] border-[#222222] px-2.5 py-1.5 bg-white text-[#222222] outline-none cursor-pointer"
                 >
-                  <option>DEFAULT SORTING</option>
+                  <option>FEATURED</option>
                   <option>PRICE: LOW TO HIGH</option>
                   <option>PRICE: HIGH TO LOW</option>
                   <option>NEWEST</option>
@@ -443,14 +528,16 @@ const ShopPage = () => {
 
             {/* ── Product Cards ── */}
             <div className={`grid ${gridCols} gap-5 sm:gap-6 lg:gap-7`}>
-              {products.map((p) => (
+              {pageProducts.map((p) => (
                 <ProductforTrendy
                   key={p.id}
-                  productImg={p.productImg}
+                  product={p}
+                  productId={p.id}
+                  productImg={p.thumbnail}
                   imgClassName="w-full h-[260px] sm:h-[320px] lg:h-[400px] object-cover aspect-4/5"
-                  productType={p.productType}
-                  productTitle={p.productTitle}
-                  productPrice={p.productPrice}
+                  productType={p.category}
+                  productTitle={p.title}
+                  productPrice={p.price}
                   offerPrice={p.offerPrice}
                 />
               ))}
@@ -459,20 +546,20 @@ const ShopPage = () => {
             {/* ── Pagination ─────────────────────────────────────────────── */}
             <div className="flex items-center justify-between mt-10 sm:mt-[50px] mb-[60px] sm:mb-[101px]">
               <span
-                onClick={() => setActivePage((p) => Math.max(1, p - 1))}
+                onClick={() => setActivePage((page) => Math.max(1, page - 1))}
                 className="flex gap-x-2 items-center text-[14px] font-Jost font-medium text-[#222222] cursor-pointer hover:text-[#767676] transition-colors uppercase"
               >
                 <MdKeyboardArrowLeft /> Prev
               </span>
 
               <div className="flex items-center gap-x-4 sm:gap-x-5">
-                {[1, 2, 3, 4].map((p) => (
+                {Array.from({ length: pageCount }, (_, index) => index + 1).map((p) => (
                   <span
                     key={p}
                     onClick={() => setActivePage(p)}
                     className={`text-[16px] font-Jost font-medium text-[#222222] cursor-pointer transition-colors
                       ${
-                        activePage === p
+                        currentPage === p
                           ? "text-[#222222] border-b border-[#222222]"
                           : "text-[#767676] hover:text-[#222222] hover:border-[#222222]"
                       }`}
@@ -483,7 +570,7 @@ const ShopPage = () => {
               </div>
 
               <span
-                onClick={() => setActivePage((p) => Math.min(4, p + 1))}
+                onClick={() => setActivePage((page) => Math.min(pageCount, page + 1))}
                 className="flex gap-x-2 items-center text-[14px] font-Jost font-medium text-[#222222] tracking-widest cursor-pointer hover:text-[#767676] transition-colors uppercase"
               >
                 Next <MdKeyboardArrowRight />

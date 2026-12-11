@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useParams } from 'react-router-dom';
+import { useShop } from '../../context/ShopContext';
 import Container from "../Container";
 import Image from "../Image";
 // import shop1 from "../../assets/shop1.png";
@@ -18,6 +20,9 @@ import "swiper/css";
 import "swiper/css/navigation";
 import { RxCross2 } from "react-icons/rx";
 import { useRef } from "react";
+import Loader from "../Loader";
+import ProductforTrendy from "../ProductforTrendy";
+import { fetchProductById } from "../../services/productApi";
 
 const products = [
   {
@@ -39,7 +44,21 @@ const products = [
 ];
 
 const Shop = () => {
-  const [count, setCount] = useState(0);
+  const { slug } = useParams();
+  const { products: catalogProducts, addToCart, toggleWishlist, wishlist } = useShop();
+  const [fallbackProduct, setFallbackProduct] = useState(null);
+  const [isLoadingProduct, setIsLoadingProduct] = useState(false);
+  const product = catalogProducts.find((item) =>
+    item.slug === slug || String(item.id) === slug,
+  ) || (slug ? fallbackProduct : catalogProducts[0]);
+  const gallery = product
+    ? product.images?.length
+      ? product.images
+      : [product.thumbnail].filter(Boolean)
+    : products.map((item) => item.img);
+  const [count, setCount] = useState(1);
+  const [selectedSize, setSelectedSize] = useState("");
+  const [selectedColor, setSelectedColor] = useState("");
 
   const [activeTab, setActiveTab] = useState("description");
 
@@ -59,6 +78,32 @@ const Shop = () => {
   //   thumbnail
   const swiperRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const relatedProducts = catalogProducts
+    .filter((item) => item.id !== product?.id && item.category === product?.category)
+    .slice(0, 4);
+
+  useEffect(() => {
+    let active = true;
+    const idFromSlug = slug?.match(/-(\d+)$/)?.[1] || (slug && /^\d+$/.test(slug) ? slug : null);
+    if (!slug || product || !idFromSlug) {
+      setIsLoadingProduct(false);
+      return () => { active = false; };
+    }
+    setIsLoadingProduct(true);
+    fetchProductById(idFromSlug)
+      .then((item) => { if (active) setFallbackProduct(item); })
+      .catch(() => { if (active) setFallbackProduct(null); })
+      .finally(() => { if (active) setIsLoadingProduct(false); });
+    return () => { active = false; };
+  }, [slug, product]);
+
+  useEffect(() => {
+    setActiveIndex(0);
+    setSelectedSize(product?.sizes?.[0] || "");
+    setSelectedColor(product?.colors?.[0] || "");
+  }, [product?.id]);
+
+  if (isLoadingProduct) return <Loader />;
 
   return (
     <>
@@ -71,9 +116,9 @@ const Shop = () => {
                 <div className="lg:flex gap-x-2.5">
                   {/* Thumbnail Images */}
                   <div className=" flex flex-wrap gap-x-5 justify-center lg:justify-normal lg:flex-nowrap lg:flex-col mb-5 lg:mb-0 gap-y-2.5">
-                    {products.map((item, index) => (
+                    {gallery.map((item, index) => (
                       <div
-                        key={item.id}
+                        key={typeof item === 'string' ? item : item.id}
                         onClick={() => swiperRef.current?.slideTo(index)}
                         className={`cursor-pointer ${
                           activeIndex === index
@@ -81,7 +126,7 @@ const Shop = () => {
                             : "border-transparent"
                         }`}
                       >
-                        <Image imgSrc={item.img} className="w-[90px] h-[90px] object-cover"/>
+                        <Image imgSrc={typeof item === "string" ? item : item.img} imgAlt={product?.title} className="w-[90px] h-[90px] object-cover" />
                       </div>
                     ))}
                   </div>
@@ -96,18 +141,21 @@ const Shop = () => {
                       }}
                       spaceBetween={16}
                       slidesPerView={1}
+                      initialSlide={activeIndex}
+                      onSlideChange={(swiper) => setActiveIndex(swiper.activeIndex)}
                     >
-                      {products.map((item) => (
-                        <SwiperSlide key={item.id}>
+                      {gallery.map((item, index) => (
+                        <SwiperSlide key={typeof item === 'string' ? item : item.id}>
                           <div className="relative w-full h-full">
                             <Image
-                              imgSrc={item.img}
+                              imgSrc={typeof item === "string" ? item : item.img}
+                              imgAlt={product?.title}
                               className={"w-full h-full"}
                             />
 
                             {/* Zoom Icon */}
                             <button
-                              onClick={() => setZoomImg(item.img)}
+                              onClick={() => setZoomImg(typeof item === "string" ? item : item.img)}
                               className="absolute bottom-7.5 right-7.5 bg-white w-10 h-10 rounded-full flex items-center justify-center shadow-md"
                             >
                               <MdOutlineZoomOutMap size={18} />
@@ -165,50 +213,64 @@ const Shop = () => {
                 </div>
                 <div className="mt-10">
                   <h3 className="text-[26px] font-Jost text-[#222222]">
-                    Lightweight Puffer Jacket With a Hood
+                    {product?.title || 'Loading product...'}
                   </h3>
                   <h4 className="pt-[7px] text-[#222222] font-medium font-Jost text-[22px]">
-                    $449
+                    ${Number(product?.offerPrice || product?.price || 0).toFixed(2)}
                   </h4>
+                  {product?.offerPrice && (
+                    <p className="pt-1 font-Jost text-sm text-[#767676] line-through">
+                      ${Number(product.price).toFixed(2)}
+                    </p>
+                  )}
+                  <p className="pt-2 font-Jost text-sm text-[#767676]">
+                    {product?.rating ? `${product.rating.toFixed(1)} / 5` : ""}
+                  </p>
                   <p className="pt-[25px] font-Jost text-[14px] text-[#222222]">
-                    Phasellus sed volutpat orci. Fusce eget lore mauris vehicula
-                    elementum gravida nec dui. Aenean aliquam varius ipsum, non
-                    ultricies tellus sodales eu. Donec dignissim viverra nunc,
-                    ut aliquet magna posuere eget.
+                    {product?.description}
                   </p>
                 </div>
                 <div className="flex flex-col md:flex-row gap-y-5 items-center gap-x-5 mt-[35px]">
                   <div className="flex items-center justify-between border-2 border-[#E4E4E4] gap-x-5 pt-5 pb-4 pr-[18px] pl-[21px]">
-                    <button
+                    <Button
+                      btnText="-"
                       onClick={handleDecrement}
                       className="text-[#767676] font-Jost text-base cursor-pointer"
-                    >
-                      -
-                    </button>
+                    />
                     <p className="text-[#767676] font-Jost text-base leading-6">
                       {count}
                     </p>
-                    <button
+                    <Button
+                      btnText="+"
                       onClick={handleIncrement}
                       className="text-[#767676] font-Jost text-base cursor-pointer"
-                    >
-                      +
-                    </button>
+                    />
                   </div>
                   <div className="btn">
-                    <button className="px-[95px] pt-[21px] pb-[15px] bg-[#222222] border-2 border-[#222222] cursor-pointer text-white text-[14px] font-Jost uppercase leading-6">
-                      Add to Cart
-                    </button>
+                    <Button
+                      onClick={() => product && addToCart(product, { size: selectedSize, color: selectedColor, quantity: count })}
+                      btnText="Add to Cart"
+                      className="px-[95px] pt-[21px] pb-[15px] bg-[#222222] border-2 border-[#222222] cursor-pointer text-white text-[14px] font-Jost uppercase leading-6"
+                    />
                   </div>
+                </div>
+                <div className="mt-6 flex flex-col gap-4 font-Jost text-sm text-[#222222]">
+                  <label className="flex items-center gap-3">
+                    Size
+                    <select value={selectedSize} onChange={(event) => setSelectedSize(event.target.value)} className="border border-[#E4E4E4] px-3 py-2">
+                      {(product?.sizes || []).map((size) => <option key={size} value={size}>{size}</option>)}
+                    </select>
+                  </label>
+                  <label className="flex items-center gap-3">
+                    Color
+                    <select value={selectedColor} onChange={(event) => setSelectedColor(event.target.value)} className="border border-[#E4E4E4] px-3 py-2">
+                      {(product?.colors || []).map((color) => <option key={color} value={color}>{color}</option>)}
+                    </select>
+                  </label>
                 </div>
                 <div className="mt-[35px] ">
                   <div className="flex gap-x-[31px] items-center justify-center md:justify-normal">
-                    <div className="gap-x-2 flex items-center beforeAfterBlack">
-                      <FaRegHeart size={16} />
-                      <h4 className="text-[#222222] font-Jost font-medium text-[13px]">
-                        ADD TO WISHLIST
-                      </h4>
-                    </div>
+                    <Button btnText={<><FaRegHeart size={16} className={wishlist.includes(product?.id) ? 'text-[#D6001C]' : ''} /><h4 className="text-[#222222] font-Jost font-medium text-[13px]">ADD TO WISHLIST</h4></>} onClick={() => product && toggleWishlist(product.id)} className="gap-x-2 flex items-center beforeAfterBlack cursor-pointer" />
                     <div className="gap-x-2 flex items-center beforeAfterBlack">
                       <IoShareSocialOutline size={16} />
                       <h4 className="text-[#222222] font-Jost font-medium text-[13px]">
@@ -221,24 +283,46 @@ const Shop = () => {
                   <p className="text-[13px] text-[#767676] font-Jost leading-6">
                     SKU:{" "}
                     <span className="text-[13px] text-[#222222] font-Jost">
-                      N/A
+                      {product?.id ?? "N/A"}
                     </span>
                   </p>
                   <p className="text-[13px] text-[#767676] font-Jost leading-6">
                     Categories:{" "}
                     <span className="text-[13px] text-[#222222] font-Jost">
-                      Casual & Urban Wear, Jackets, Men
+                      {product?.category}
                     </span>
                   </p>
                   <p className="text-[13px] text-[#767676] font-Jost leading-6">
                     Tags:{" "}
                     <span className="text-[13px] text-[#222222] font-Jost">
-                      biker, black, bomber, leather
+                      {product?.tags?.join(', ')}
                     </span>
                   </p>
                 </div>
               </div>
             </div>
+
+            {relatedProducts.length > 0 && (
+              <section className="mt-20">
+                <h2 className="text-center font-Jost text-[20px] md:text-[30px] text-[#222222] mb-8">
+                  RELATED PRODUCTS
+                </h2>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-7.5">
+                  {relatedProducts.map((relatedProduct) => (
+                    <ProductforTrendy
+                      key={relatedProduct.id}
+                      product={relatedProduct}
+                      productId={relatedProduct.id}
+                      productImg={relatedProduct.thumbnail}
+                      productType={relatedProduct.category}
+                      productTitle={relatedProduct.title}
+                      productPrice={relatedProduct.price}
+                      offerPrice={relatedProduct.offerPrice}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
 
             {/* Tabs Section */}
             <div className="mt-25">
