@@ -4,10 +4,13 @@ import Button from '../Button'
 import { Link } from 'react-router-dom'
 import ProductforTrendy from '../ProductforTrendy'
 import product from '../../assets/product.png'
+import { useShop } from '../../context/ShopContext'
 
 const Dashboard = () => {
 
     const [activeTab, setActiveTab] = useState('dashboard');
+    const { user, logout, products, wishlist, orders, moveWishlistToCart } = useShop();
+    const wishlistProducts = products.filter((item) => wishlist.includes(item.id));
 
     const tabHeadings = {
         dashboard: 'DASHBOARD',
@@ -37,16 +40,14 @@ const Dashboard = () => {
                                     <Button onClick={() => setActiveTab('addresses')} btnText={'ADDRESSES'} className={'text-sm font-medium text-[#222222] font-Jost beforeAfterRed'}/>
                                     <Button onClick={() => setActiveTab('accountDetails')} btnText={'ACCOUNT DETAILS'} className={'text-sm font-medium text-[#222222] font-Jost beforeAfterRed'}/>
                                     <Button onClick={() => setActiveTab('wishlist')} btnText={'WISHLIST'} className={'text-sm font-medium text-[#222222] font-Jost beforeAfterRed'}/>
-                                    <Link to={'/register'}>
-                                        <Button btnText={'LOGOUT'} className={'text-sm font-medium text-[#222222] font-Jost beforeAfterRed'}/>
-                                    </Link>
+                                    <Link to={'/login'} onClick={logout}><Button btnText={'LOGOUT'} className={'text-sm font-medium text-[#222222] font-Jost beforeAfterRed'}/></Link>
                                 </div>
                             </div>
                             {/* right side */}
                             {/* dashboard */}
                             {activeTab === 'dashboard' && (
                             <div className="right lg:w-[850px]">
-                                <h4 className='text-sm font-Jost text-[#222222]'>Hello <span className='font-bold'>alitfn58</span> (not <span className='font-bold'>alitfn58?</span> <Link to={'/register'}>Log out</Link>)</h4>
+                                <h4 className='text-sm font-Jost text-[#222222]'>Hello <span className='font-bold'>{user?.name || user?.email || 'Guest'}</span> {user && <> (not <span className='font-bold'>{user.name || user.email}?</span> <Link onClick={logout} to={'/login'}>Log out</Link>)</>}</h4>
                                 <p className='pt-7.5'>
                                     From your account dashboard you can view your <span className='underline'>recent orders</span>, manage your <span className='underline'>shipping and billing addresses</span> , and <span className='underline'>edit your password and account details.</span>
                                 </p>
@@ -206,33 +207,7 @@ const Dashboard = () => {
                             {activeTab === 'wishlist' &&(
                             <div className="wishlist lg:w-[1050px] mx-auto ">
                                 <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-7.5">
-                                    {/* 1st product */}
-                                    <div className="">
-                                        <ProductforTrendy className={''}
-                                            productImg={product}
-                                            productType={'Dresses'}
-                                            productTitle={'Cropped Faux Leather Jacket'}
-                                            productPrice={'$29'}
-                                        />
-                                    </div>
-                                    {/* 2nd product */}
-                                    <div className="">
-                                        <ProductforTrendy className={''}
-                                            productImg={product}
-                                            productType={'Dresses'}
-                                            productTitle={'Calvin Shorts'}
-                                            productPrice={'$62'}
-                                        />
-                                    </div>
-                                    {/* 3rd product */}
-                                    <div className="">
-                                        <ProductforTrendy className={''}
-                                            productImg={product}
-                                            productType={'Dresses'}
-                                            productTitle={'Kirby T-Shirt'}
-                                            productPrice={'$17'}
-                                        />
-                                    </div>
+                                    {wishlistProducts.map((item)=><div key={item.id} className=""><ProductforTrendy product={item} productId={item.id} className={''} productImg={item.thumbnail} productType={item.category} productTitle={item.title} productPrice={item.price} offerPrice={item.offerPrice}/><Button onClick={()=>moveWishlistToCart(item.id)} btnText="MOVE TO CART" className="mt-2 text-sm font-Jost"/></div>)}
                                 </div>
                             </div>
                             )}

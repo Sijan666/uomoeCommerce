@@ -2,8 +2,13 @@ import React from 'react'
 import Container from '../Container'
 import Button from '../Button'
 import { Link } from 'react-router-dom'
+import { useShop } from '../../context/ShopContext'
+import { useState } from 'react'
 
 const Login = () => {
+    const { login } = useShop();
+    const [message, setMessage] = useState('');
+    const submit = (event) => { event.preventDefault(); const values = new FormData(event.currentTarget); const user = login(values.get('email'), values.get('password')); setMessage(user ? 'You are now signed in.' : 'No matching account was found.'); };
     return (
         <section id='login'>
             <div className="pt-[97px] pb-[202px] ">
@@ -20,16 +25,16 @@ const Login = () => {
                             </div>
                         </div>
                         <div className="inputForm mt-12.5">
-                            <form>
+                            <form id="loginForm" onSubmit={submit}>
                                 <div className="flex flex-col items-center gap-7.5">
                                     {/* name */}
                                     <div className="input-container w-full md:w-[500px]">
-                                        <input type="text" id="" placeholder=" " className="input"/>
+                                        <input type="email" name="email" required placeholder=" " className="input"/>
                                         <label className="label">Username or email address *</label>
                                     </div>
                                     {/* pass */}
                                     <div className="input-container w-full md:w-[500px]">
-                                        <input type="password" id="" placeholder=" " className="input"/>
+                                        <input type="password" name="password" required placeholder=" " className="input"/>
                                         <label className="label">Password *</label>
                                     </div>
                                 </div>
@@ -44,9 +49,8 @@ const Login = () => {
                                 <Button btnText={"Lost password?"} className={'text-sm font-Jost text-[#222222] hover:underline'}/>
                             </div>
                         </div>
-                        <div className="mt-6.5">
-                            <Button btnText={'LOG IN'} className={'pt-[22px] pb-3.5 bg-[#222222] text-white font-medium text-sm font-Jost w-full'}/>
-                        </div>
+                        <div className="mt-6.5"><Button form="loginForm" type="submit" btnText={'LOG IN'} className={'pt-[22px] pb-3.5 bg-[#222222] text-white font-medium text-sm font-Jost w-full'} /></div>
+                        {message && <p className="mt-3 text-center text-sm font-Jost text-[#767676]">{message}</p>}
                         <div className="mt-6 text-center">
                             <button className=' text-[#767676] font-medium text-sm font-Jost text-center '>No account yet? 
                                 <Link to={'/register'}>
