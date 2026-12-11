@@ -4,8 +4,19 @@ import Image from "../Image";
 import footerLogo from '../../assets/footerLogo.png'
 import paymentLogo from '../../assets/paymentLogo.png'
 import { IoIosArrowUp } from "react-icons/io";
+import { useState } from 'react';
+import Button from '../Button';
 
 const Footer = () => {
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [newsletterMessage, setNewsletterMessage] = useState('');
+  const subscribe = (event) => {
+    event.preventDefault();
+    localStorage.setItem('uomo_newsletter_subscription', JSON.stringify({ email: newsletterEmail, subscribedAt: new Date().toISOString() }));
+    localStorage.setItem('uomo_newsletter_dismissed', 'true');
+    setNewsletterMessage('Thank you for subscribing!');
+    setNewsletterEmail('');
+  };
   const socialIcons = [
     { icon: <FaFacebookF size={14} />, color: "#222222" },
     { icon: <FaTwitter size={14} />, color: "#767676" },
@@ -78,16 +89,18 @@ const Footer = () => {
               <br />
               promotions, and much more!
             </p>
-            <div className="bg-white flex items-center justify-between px-4 h-[55px] mt-4">
+            <form onSubmit={subscribe} className="bg-white flex items-center justify-between px-4 h-[55px] mt-4">
               <input
                 type="email"
+                required
+                value={newsletterEmail}
+                onChange={(event) => setNewsletterEmail(event.target.value)}
                 placeholder="Your email address"
                 className="flex-1 font-Jost text-[#222] text-[14px] outline-none bg-transparent placeholder:text-[#222]"
               />
-              <button className="font-Jost font-medium text-[#222] text-[14px] ml-2 hover:text-[#D6001C] transition-colors">
-                JOIN
-              </button>
-            </div>
+              <Button type="submit" btnText="JOIN" className="font-Jost font-medium text-[#222] text-[14px] ml-2 hover:text-[#D6001C] transition-colors" />
+            </form>
+            {newsletterMessage && <p className="mt-2 text-sm font-Jost text-[#222]" role="status">{newsletterMessage}</p>}
             <p className="font-Jost font-medium text-[#222] text-[15px] mt-[41px]">
               Secure payments
             </p>

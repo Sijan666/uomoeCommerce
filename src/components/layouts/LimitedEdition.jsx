@@ -7,10 +7,12 @@ import { Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
 import product from '../../assets/productImage.png'
+import { useShop } from '../../context/ShopContext';
 
 const LimitedEdition = () => {
-
-  const products = [
+  const { products: catalogProducts } = useShop();
+  const products = catalogProducts.slice(10, 18).length ? catalogProducts.slice(10, 18) : catalogProducts.slice(0, 8);
+  const fallbackProducts = [
     {
       id: 1,
       img: product,
@@ -74,17 +76,19 @@ const LimitedEdition = () => {
               1024: { slidesPerView: 4, spaceBetween: 30 },
             }}
           >
-            {products.map((item) => (
+            {(products.length ? products : fallbackProducts).map((item) => (
               <SwiperSlide key={item.id}>
                 <ProductforTrendy
                   className="w-full"
                   imgClassName="w-full aspect-[4/5] object-cover"
                   // make image responsive for various image sizes
-                  productImg={item.img}
-                  productType={item.type}
+                  product={item.thumbnail ? item : undefined}
+                  productId={item.id}
+                  productImg={item.thumbnail || item.img}
+                  productType={item.category || item.type}
                   productTitle={item.title}
                   productPrice={item.price}
-                  offerPrice={item.offer}
+                  offerPrice={item.offerPrice || item.offer}
                 />
               </SwiperSlide>
             ))}
