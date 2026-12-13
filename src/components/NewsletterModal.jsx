@@ -30,8 +30,8 @@ const NewsletterModal = () => {
                 </div>
                 {/* right side */}
                 <div className="flex w-full md:w-[370px] flex-col justify-center bg-white p-4">
-                    <h2 className="mb-4 md:text-[26px] text-[20px]  font-medium text-[#222222] font-Jost">Sign Up to Our Newsletter</h2>
-                    <p className="mb-10 text-sm text-[#222222] font-Jost">
+                    <h2 className="mb-4 md:text-[26px] text-[20px]  font-medium text-[#222222] font-sans">Sign Up to Our Newsletter</h2>
+                    <p className="mb-10 text-sm text-[#222222] font-sans">
                         Be the first to get the latest news about trends, promotions, and much more!
                     </p>
                     <form 
@@ -51,7 +51,7 @@ const NewsletterModal = () => {
                         />
                         <Button type="submit" btnText="JOIN" className="text-sm font-bold tracking-widest text-black px-4 hover:text-gray-600 transition" />
                     </form>
-                    {message && <p className="mt-3 text-sm text-[#222222] font-Jost" role="status">{message}</p>}
+                    {message && <p className="mt-3 text-sm text-[#222222] font-sans" role="status">{message}</p>}
                 </div>
             </div>
         </div>
