@@ -16,24 +16,24 @@ const FooterTop = () => {
                         <div className="">
                             <Image imgSrc={a1} className={'mx-auto'}/>
                             <div className="text-center">
-                                <h4 className='text-black text-[18px] font-medium font-Jost pt-[23px] pb-2'>FAST AND FREE DELIVERY</h4>
-                                <h6 className='text-[15px] font-Jost text-[#767676]'>Free delivery for all orders over $140</h6>
+                                <h4 className='text-black text-[18px] font-medium font-sans pt-[23px] pb-2'>FAST AND FREE DELIVERY</h4>
+                                <h6 className='text-[15px] font-sans text-[#767676]'>Free delivery for all orders over $140</h6>
                             </div>
                         </div>
                         {/* ads2 */}
                         <div className="">
                             <Image imgSrc={a2} className={'mx-auto'}/>
                             <div className="text-center">
-                                <h4 className='text-black text-[18px] font-medium font-Jost pt-[23px] pb-2'>24/7 CUSTOMER SUPPORT</h4>
-                                <h6 className='text-[15px] font-Jost text-[#767676]'>Friendly 24/7 customer support</h6>
+                                <h4 className='text-black text-[18px] font-medium font-sans pt-[23px] pb-2'>24/7 CUSTOMER SUPPORT</h4>
+                                <h6 className='text-[15px] font-sans text-[#767676]'>Friendly 24/7 customer support</h6>
                             </div>
                         </div>
                         {/* ads3 */}
                         <div className="">
                             <Image imgSrc={a3} className={'mx-auto'}/>
                             <div className="text-center">
-                                <h4 className='text-black text-[18px] font-medium font-Jost pt-[23px] pb-2'>MONEY BACK GUARANTEE</h4>
-                                <h6 className='text-[15px] font-Jost text-[#767676]'>We return money within 30 days</h6>
+                                <h4 className='text-black text-[18px] font-medium font-sans pt-[23px] pb-2'>MONEY BACK GUARANTEE</h4>
+                                <h6 className='text-[15px] font-sans text-[#767676]'>We return money within 30 days</h6>
                             </div>
                         </div>
                     </div>
