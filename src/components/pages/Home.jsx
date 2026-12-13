@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 
 import Ads from "../layouts/Ads"
 import Banner from "../layouts/Banner"
-import Collection from "../layouts/Collection"
+import FeaturedCollections from "../layouts/FeaturedCollections";
 import FooterTop from "../layouts/FooterTop"
 import LimitedEdition from "../layouts/LimitedEdition"
 import Promotionalbanner from "../layouts/Promotionalbanner"
@@ -20,7 +20,7 @@ const Home = () => {
             <meta name="description" content="Welcome to uomo-eCommerce. Explore our latest collections, trend products, and limited editions!" />
         </Helmet>
         <Banner/>
-        <Collection/>
+        <FeaturedCollections />
         <TrendProduct/>
         <Spring/>
         <Promotionalbanner/>
