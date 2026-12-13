@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Button from "../Button";
 import Container from "../Container";
-import ProductforTrendy from "../ProductforTrendy";
+import ProductCard from "../ProductCard";
 import { useShop } from "../../context/ShopContext";
 
 const tabs = ["ALL", "NEW ARRIVALS", "BEST SELLERS", "TOP RATED"];
@@ -14,10 +14,6 @@ const fashionCategories = [
   "sunglasses",
   "fragrances",
   "beauty",
-  "tops",
-  "womens-shoes",
-  "mens-shoes",
-  "womens-watches",
 ];
 
 const sortForTab = (products, tab) => {
@@ -45,7 +41,7 @@ const sortForTab = (products, tab) => {
 const selectCuratedProducts = (products, tab) => {
   const rankedProducts = sortForTab(products, tab);
   const categoryGroups = fashionCategories.map((category) =>
-    rankedProducts.filter((product) => product.category === category)
+    rankedProducts.filter((product) => product.category === category),
   );
   const selected = [];
   let index = 0;
@@ -73,59 +69,57 @@ const TrendProduct = () => {
   const [activeTab, setActiveTab] = useState("ALL");
   const featuredProducts = useMemo(
     () => selectCuratedProducts(products, activeTab),
-    [products, activeTab]
+    [products, activeTab],
   );
 
   return (
-    <section id="trendyProduct">
-      <div className="py-12 sm:py-16 lg:pb-25 lg:pt-[94px]">
-        <Container>
-          <div className="text-center">
-            <p className="mb-2 text-[10px] font-medium uppercase tracking-[0.2em] text-[#767676] sm:text-[11px]">
+    <section id="trendyProduct" className="py-12 sm:py-16 lg:py-20">
+      <Container>
+        <div className="flex min-w-0 flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
+            <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[#C32929]">
               02 — CURATED SELECTION
             </p>
-            <h2 className="font-Jost text-xl text-[#222222] sm:text-2xl lg:text-[35px]">
-              OUR TRENDY <span className="font-bold">PRODUCTS</span>
+            <h2 className="mt-1.5 text-2xl font-medium tracking-tight text-[#171512] sm:text-3xl">
+              TRENDY EDIT
             </h2>
           </div>
 
-          <div className="mt-6 sm:mt-[29px]">
-            <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 sm:gap-5">
-              {tabs.map((tab) => (
-                <Button
-                  key={tab}
-                  btnText={tab}
-                  onClick={() => setActiveTab(tab)}
-                  aria-pressed={activeTab === tab}
-                  className={`border-b-2 pb-1 text-xs font-medium transition-colors sm:text-sm ${
-                    activeTab === tab
-                      ? "border-[#222222] text-[#222222]"
-                      : "border-transparent text-[#767676] hover:text-[#222222]"
-                  }`}
-                />
-              ))}
-            </div>
+          <div className="flex min-w-0 flex-wrap gap-2 lg:justify-end">
+            {tabs.map((tab) => (
+              <Button
+                key={tab}
+                btnText={tab}
+                onClick={() => setActiveTab(tab)}
+                aria-pressed={activeTab === tab}
+                className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] transition-colors duration-200 ${
+                  activeTab === tab
+                    ? "border-[#171512] bg-[#171512] text-white"
+                    : "border-[#E4DFD7] bg-transparent text-[#57524B] hover:border-[#171512] hover:text-[#171512]"
+                }`}
+              />
+            ))}
           </div>
+        </div>
 
-          <div className="mt-7 sm:mt-[41px]">
-            <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
-              {featuredProducts.map((product) => (
-                <ProductforTrendy key={product.id} product={product} />
-              ))}
-            </div>
+        <div className="mt-7 grid grid-cols-2 gap-3 sm:mt-9 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+          {featuredProducts.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
 
-            <div className="mt-8 text-center sm:mt-[42px]">
-              <Link
-                to="/shop"
-                className="group inline-flex flex-col items-center font-Jost text-xs font-medium text-[#222222] transition-colors hover:text-[#C32929] sm:text-sm"
-              >
-                <span>EXPLORE ALL PRODUCTS →</span>
-                <span className="mt-1 h-px w-10 bg-current transition-all duration-300 group-hover:w-full" />
-              </Link>
-            </div>
-          </div>
-        </Container>
-      </div>
+        <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-[#E8E4DD] pt-6 sm:mt-10 sm:flex-row sm:items-center">
+          <p className="text-xs text-[#756F66]">
+            Showing curated seasonal highlights across womenswear, menswear &amp; accessories.
+          </p>
+          <Link
+            to="/shop"
+            className="shrink-0 border-b border-[#171512] pb-0.5 text-[11px] font-medium uppercase tracking-[0.18em] text-[#171512] transition-colors duration-200 hover:border-[#C32929] hover:text-[#C32929]"
+          >
+            VIEW ALL PRODUCTS →
+          </Link>
+        </div>
+      </Container>
     </section>
   );
 };
