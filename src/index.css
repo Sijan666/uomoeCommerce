@@ -1,8 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --font-Jost: "Jost", sans-serif;
+  --font-sans: "Poppins", sans-serif;
   /* --shadow-newMade: 0 28px 30px rgba(99, 122, 166, 0.05); */
+}
+
+@layer base {
+  html,
+  body,
+  button,
+  input,
+  select,
+  textarea {
+    font-family: "Poppins", sans-serif;
+  }
 }
 
 /* banner */
@@ -46,36 +57,36 @@
 
 /* common before after for buttons */
 .beforeAfter{
-    @apply relative pb-1 text-[#767676] font-Jost cursor-pointer hover:text-[#222222] duration-300 after:content-[""] after:absolute after:left-0 after:bottom-0 after:w-[75%] after:h-0.5 after:bg-[#222222] after:scale-x-0 hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-300
+    @apply relative pb-1 text-[#767676] font-sans cursor-pointer hover:text-[#222222] duration-300 after:content-[""] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-0.5 after:bg-[#222222] hover:after:w-[75%] after:transition-[width] after:duration-300
 }
 .beforeAfter2{
-    @apply relative pb-1 text-white font-Jost cursor-pointer duration-300 after:content-[""] after:absolute after:left-0 after:bottom-0 after:w-[75%] after:h-0.5 after:bg-white after:scale-x-0 hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-300
+    @apply relative pb-1 text-white font-sans cursor-pointer duration-300 after:content-[""] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-0.5 after:bg-white hover:after:w-[75%] after:transition-[width] after:duration-300
 }
 .beforeAfter3{
-    @apply relative pb-1 text-[#222222] font-Jost cursor-pointer duration-300 after:content-[""] after:absolute after:left-0 after:bottom-0 after:w-[75%] after:h-0.5 after:bg-[#222222] after:scale-x-0 hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-300
+    @apply relative pb-1 text-[#222222] font-sans cursor-pointer duration-300 after:content-[""] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-0.5 after:bg-[#222222] hover:after:w-[75%] after:transition-[width] after:duration-300
 }
 /* common before after for buttons */
 
 /* beforeAfterBlack */
 .beforeAfterallcolor{
-  @apply relative pb-1 font-Jost cursor-pointer duration-300 after:content-[""] after:absolute after:left-0 after:bottom-0 after:w-[75%] after:h-0.5 after:bg-[#222222] after:scale-x-0 hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-300
+  @apply relative pb-1 font-sans cursor-pointer duration-300 after:content-[""] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-0.5 after:bg-[#222222] hover:after:w-[75%] after:transition-[width] after:duration-300
 }
 
 .beforeAfterBlack {
-  @apply relative pb-1 uppercase cursor-pointer duration-300 font-Jost text-black after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-[75%] after:h-0.5 after:bg-black after:scale-x-0 hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-300;
+  @apply relative pb-1 uppercase cursor-pointer duration-300 font-sans text-black after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-0.5 after:bg-black hover:after:w-[75%] after:transition-[width] after:duration-300;
 }
 .beforeAfterLine {
-  @apply relative pb-1 uppercase cursor-pointer duration-300 font-Jost text-black after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-[75%] after:h-0.5 after:bg-black ;
+  @apply relative pb-1 uppercase cursor-pointer duration-300 font-sans text-black after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-[75%] after:h-0.5 after:bg-black ;
 }
 
 .beforeAfterwhite {
-  @apply relative pb-1 uppercase cursor-pointer duration-300 font-Jost  after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-[75%] after:h-0.5 after:bg-white after:text-white after:scale-x-0 hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-300;
+  @apply relative pb-1 uppercase cursor-pointer duration-300 font-sans  after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-0.5 after:bg-white after:text-white hover:after:w-[75%] after:transition-[width] after:duration-300;
 }
 /* beforeAfterBlack */
 
 /* beforeAfterRed */
 .beforeAfterRed {
-  @apply relative pb-1 hover:text-[#C32929] uppercase cursor-pointer duration-300  after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-[75%] after:h-0.5 after:bg-[#C32929] after:text-[#C32929] after:scale-x-0 hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-300;
+  @apply relative pb-1 hover:text-[#C32929] uppercase cursor-pointer duration-300  after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-0.5 after:bg-[#C32929] after:text-[#C32929] hover:after:w-[75%] after:transition-[width] after:duration-300;
 }
 /* beforeAfterRlack */
 
@@ -97,7 +108,7 @@
   padding: 21px 22px 15px 22px;
   border: 2px solid #E4E4E4;
   font-size: 14px;
-  font-family: 'Jost', sans-serif;
+  font-family: 'Poppins', sans-serif;
   color: #222222;
   outline: none;
   box-sizing: border-box;
@@ -114,7 +125,7 @@
   pointer-events: none;
   background-color: white;
   padding: 0 4px;
-  font-family: 'Jost', sans-serif;
+  font-family: 'Poppins', sans-serif;
   transition-duration: 300ms;
   top: 50%;
   transform: translateY(-50%);
@@ -140,7 +151,7 @@
   border: 2px solid #E4E4E4;
   padding: 18px 22px;
   font-size: 14px;
-  font-family: 'Jost', sans-serif;
+  font-family: 'Poppins', sans-serif;
   color: #222222;
   cursor: pointer;
   position: relative;
@@ -164,7 +175,7 @@
   background-color: white;
   padding: 0 4px;
   font-size: 14px;
-  font-family: 'Jost', sans-serif;
+  font-family: 'Poppins', sans-serif;
   color: #767676;
   transition-duration: 300ms;
 }
@@ -186,7 +197,7 @@
   padding: 21px 22px 15px 22px;
   border: 1px solid #E4E4E4;
   font-size: 14px;
-  font-family: 'Jost', sans-serif;
+  font-family: 'Poppins', sans-serif;
   color: #222222;
   outline: none;
   box-sizing: border-box;
@@ -205,7 +216,7 @@
   pointer-events: none;
   background-color: white;
   padding: 0 4px;
-  font-family: 'Jost', sans-serif;
+  font-family: 'Poppins', sans-serif;
   transition-duration: 300ms;
   
   top: 21px;
