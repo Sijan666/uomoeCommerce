@@ -61,7 +61,7 @@ const FeaturedCollections = () => {
     <Button
       btnText={
         <span
-          className={`group inline-flex flex-col items-start gap-1 font-Jost text-[10px] font-medium uppercase tracking-[0.12em] sm:text-xs ${light ? "text-[#D6B89C]" : "text-[#222222]"}`}
+          className={`group inline-flex flex-col items-start gap-1 font-sans text-[10px] font-medium uppercase tracking-[0.12em] sm:text-xs ${light ? "text-[#D6B89C]" : "text-[#222222]"}`}
         >
           {label}
           <span
@@ -76,37 +76,37 @@ const FeaturedCollections = () => {
   );
 
   return (
-    <section className="mt-10 overflow-hidden sm:mt-14 lg:mt-25">
+    <section className="overflow-hidden py-12 sm:py-16 lg:py-20">
       <Container>
-        <header className="mb-5 flex flex-col items-start justify-between gap-3 sm:mb-6 sm:flex-row sm:items-end lg:mb-7">
+        <header className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
           <div>
-            <p className="font-Jost text-[11px] font-medium uppercase tracking-[0.24em] text-[#C32929]">
+            <p className="font-sans text-[11px] font-medium uppercase tracking-[0.24em] text-[#C32929]">
               01 — CURATED DEPARTMENTS
             </p>
-            <h2 className="mt-2 font-Jost text-2xl font-medium tracking-tight text-[#222222] sm:text-3xl">
+            <h2 className="mt-2 font-sans text-2xl font-medium tracking-tight text-[#222222] sm:text-3xl">
               SHOP BY EDIT
             </h2>
           </div>
           <Link
             to="/shop"
-            className="group inline-flex min-h-10 flex-col justify-center gap-1 font-Jost text-[10px] font-medium uppercase tracking-[0.14em] text-[#222222] transition-colors hover:text-[#8C756A]"
+            className="group inline-flex min-h-10 flex-col justify-center gap-1 font-sans text-[10px] font-medium uppercase tracking-[0.14em] text-[#222222] transition-colors hover:text-[#8C756A]"
           >
             EXPLORE FULL CATALOG →
             <span className="h-[2px] w-8 bg-[#222222] transition-all duration-300 group-hover:w-20" />
           </Link>
         </header>
 
-        <div className="grid grid-cols-2 gap-2.5 overflow-hidden sm:gap-4 lg:grid-cols-4 lg:gap-5">
+        <div className="mt-7 grid grid-cols-2 gap-2.5 overflow-hidden sm:mt-9 sm:gap-4 lg:grid-cols-4 lg:gap-5">
           {collections.map((collection, index) => (
             <article
               key={collection.id}
               className={`group flex min-h-[215px] min-w-0 flex-col overflow-hidden border border-[#E6E0D8] p-3 transition-colors duration-300 hover:border-[#222222] sm:min-h-[260px] sm:p-4 lg:min-h-[380px] lg:p-6 ${collection.surface}`}
             >
               <div className="mb-3 flex items-center justify-between gap-2">
-                <p className="font-Jost text-[9px] font-medium uppercase tracking-[0.16em] text-[#756C66] sm:text-[10px] sm:tracking-[0.2em]">
+                <p className="font-sans text-[9px] font-medium uppercase tracking-[0.16em] text-[#756C66] sm:text-[10px] sm:tracking-[0.2em]">
                   0{index + 1} / EDITION
                 </p>
-                <p className="font-Jost text-[9px] uppercase tracking-[0.12em] text-[#756C66]">
+                <p className="font-sans text-[9px] uppercase tracking-[0.12em] text-[#756C66]">
                   {collection.count} PIECES
                 </p>
               </div>
@@ -125,7 +125,7 @@ const FeaturedCollections = () => {
                     />
                   </>
                 ) : (
-                  <p className="font-Jost text-[10px] uppercase tracking-[0.16em] text-[#8C756A]">
+                  <p className="font-sans text-[10px] uppercase tracking-[0.16em] text-[#8C756A]">
                     NEW SEASON
                   </p>
                 )}
@@ -133,10 +133,10 @@ const FeaturedCollections = () => {
 
               <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-4">
                 <div className="min-w-0">
-                  <h3 className="line-clamp-2 min-w-0 font-Jost text-xs font-medium uppercase leading-snug tracking-[0.03em] text-[#222222] sm:text-base lg:text-lg">
+                  <h3 className="line-clamp-2 min-w-0 font-sans text-xs font-medium uppercase leading-snug tracking-[0.03em] text-[#222222] sm:text-base lg:text-lg">
                     {collection.label}
                   </h3>
-                  <p className="mt-1 font-Jost text-[10px] uppercase tracking-[0.1em] text-[#756C66] sm:text-xs sm:tracking-[0.13em]">
+                  <p className="mt-1 font-sans text-[10px] uppercase tracking-[0.1em] text-[#756C66] sm:text-xs sm:tracking-[0.13em]">
                     FROM {money(collection.minPrice)}
                   </p>
                 </div>
@@ -149,18 +149,18 @@ const FeaturedCollections = () => {
             <div className="pointer-events-none absolute inset-2 border border-white/15 sm:inset-3" />
             <div className="relative z-[1] flex h-full flex-col justify-between p-1 sm:p-2">
               <div>
-                <p className="font-Jost text-[9px] font-medium uppercase tracking-[0.16em] text-[#D6B89C] sm:text-[10px] sm:tracking-[0.2em]">
+                <p className="font-sans text-[9px] font-medium uppercase tracking-[0.16em] text-[#D6B89C] sm:text-[10px] sm:tracking-[0.2em]">
                   04 / PRIVATE GIFTING
                 </p>
-                <h3 className="mt-2 line-clamp-2 font-Jost text-xs font-medium uppercase leading-snug tracking-[0.04em] text-white sm:mt-3 sm:text-base lg:text-lg">
+                <h3 className="mt-2 line-clamp-2 font-sans text-xs font-medium uppercase leading-snug tracking-[0.04em] text-white sm:mt-3 sm:text-base lg:text-lg">
                   UOMO GIFT EDITION
                 </h3>
-                <p className="mb-2 mt-1 line-clamp-2 font-Jost text-[10px] leading-snug text-white/75 sm:mb-3 sm:mt-2 sm:text-xs sm:leading-5">
+                <p className="mb-2 mt-1 line-clamp-2 font-sans text-[10px] leading-snug text-white/75 sm:mb-3 sm:mt-2 sm:text-xs sm:leading-5">
                   Curated digital &amp; physical gift cards for every occasion.
                 </p>
               </div>
               <div className="flex flex-wrap items-end justify-between gap-3">
-                <span className="border border-[#D6B89C]/50 px-1.5 py-0.5 font-Jost text-[9px] tracking-[0.1em] text-[#D6B89C] sm:px-2 sm:py-1 sm:tracking-[0.14em]">
+                <span className="border border-[#D6B89C]/50 px-1.5 py-0.5 font-sans text-[9px] tracking-[0.1em] text-[#D6B89C] sm:px-2 sm:py-1 sm:tracking-[0.14em]">
                   CODE: UOMO20
                 </span>
                 {renderAction("DISCOVER MORE →", "/shop", true)}
