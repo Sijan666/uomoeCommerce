@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import { ReactLenis } from "lenis/react";
 import "lenis/dist/lenis.css";
 
@@ -9,22 +9,25 @@ import Loader from "./components/Loader";
 const Home = lazy(() => import("./components/pages/Home"));
 const Error = lazy(() => import("./components/pages/Error"));
 const Blog = lazy(() => import("./components/pages/Blog"));
+const BlogPost = lazy(() => import("./components/pages/BlogPost"));
+const FAQ = lazy(() => import("./components/pages/FAQ"));
 const Shop = lazy(() => import("./components/pages/Shop"));
 const ContactUs = lazy(() => import("./components/pages/ContactUs"));
 const About = lazy(() => import("./components/pages/About"));
-const Lookbook = lazy(() => import("./components/pages/Lookbook"));
 const Locator = lazy(() => import("./components/pages/Locator"));
 const TermsAndCondition = lazy(() => import("./components/pages/TermsAndCondition"));
 const BlogList = lazy(() => import("./components/pages/BlogList"));
 const ComingSoon = lazy(() => import("./components/pages/ComingSoon"));
 const Cart = lazy(() => import("./components/pages/Cart"));
-const Shipping = lazy(() => import("./components/pages/Shipping"));
+const Checkout = lazy(() => import("./components/pages/Checkout"));
+const Wishlist = lazy(() => import("./components/pages/Wishlist"));
 const ReceivedOrder = lazy(() => import("./components/pages/ReceivedOrder"));
 const Login = lazy(() => import("./components/pages/Login"));
 const Register = lazy(() => import("./components/pages/Register"));
+const Profile = lazy(() => import("./components/pages/Profile"));
 const Tracking = lazy(() => import("./components/pages/Tracking"));
 const Dashboard = lazy(() => import("./components/pages/Dashboard"));
-const ShopPage = lazy(() => import("./components/pages/ShopPage"));
+const ProductDetails = lazy(() => import("./components/pages/ProductDetails"));
 
 function App() {
   return (
@@ -34,22 +37,26 @@ function App() {
           <Route path="/" element={<RootLayouts />}>
             <Route index element={<Home />} />
             <Route path="/blog" element={<Blog />} />
-            <Route path="/shop" element={<ShopPage />} />
-            <Route path="/product" element={<Shop />} />
-            <Route path="/product/:slug" element={<Shop />} />
+            <Route path="/blog/:slug" element={<BlogPost />} />
+            <Route path="/shop" element={<Shop />} />
+            <Route path="/product" element={<ProductDetails />} />
+            <Route path="/product/:slug" element={<ProductDetails />} />
             <Route path="/contact" element={<ContactUs />} />
             <Route path="/about" element={<About />} />
-            <Route path="/lookbook" element={<Lookbook />} />
-            <Route path="/shopList" element={<ShopPage />} />
+            <Route path="/shopList" element={<Shop />} />
             <Route path="/locator" element={<Locator />} />
             <Route path="/terms" element={<TermsAndCondition />} />
+            <Route path="/faq" element={<FAQ />} />
             <Route path="/blogList" element={<BlogList />} />
             <Route path="/comingSoon" element={<ComingSoon />} />
             <Route path="/cart" element={<Cart />} />
-            <Route path="/shipping" element={<Shipping />} />
+            <Route path="/checkout" element={<Checkout />} />
+            <Route path="/wishlist" element={<Wishlist />} />
+            <Route path="/shipping" element={<Navigate replace to="/checkout" />} />
             <Route path="/receivedOrder" element={<ReceivedOrder />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/profile" element={<Profile />} />
             <Route path="/tracking" element={<Tracking />} />
             <Route path="/dashboard" element={<Dashboard />} />
           </Route>
