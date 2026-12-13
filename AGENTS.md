@@ -11,7 +11,7 @@
      - `Container.jsx` — Use for all section and page layout wrappers to maintain exact container width and alignment.
      - `Image.jsx` — Use for rendering all product, banner, thumbnail, and avatar images.
      - `Loader.jsx` — Use for any loading, transition, or async simulation state.
-     - `FeatureProduct.jsx` & `ProductforTrendy.jsx` — Reuse these existing product card components across Shop, Search, Related Products, and Wishlist grids instead of writing new product card markup.
+     - `ProductCard.jsx` — Use this single universal product card across every product grid and listing, including Shop, Search, Related Products, and Wishlist. Product cards must have zero animations, image swaps, hover scale, or vertical translate.
      - `CookieConsent.jsx` & `NewsletterModal.jsx` — Wire their open/close/dismiss states to `localStorage` without altering their design.
    - Before using any of these components, read their props/implementation so they are passed the exact expected props.
 
