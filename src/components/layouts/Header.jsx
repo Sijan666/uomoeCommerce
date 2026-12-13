@@ -1,4 +1,3 @@
-import { IoSearch } from "react-icons/io5";
 import Container from "../Container";
 import Image from "../Image";
 import logo from "/logo.png";
@@ -6,18 +5,22 @@ import {
   FaFacebookF,
   FaInstagram,
   FaPinterest,
-  FaRegHeart,
-  FaRegUser,
   FaTwitter,
   FaYoutube,
 } from "react-icons/fa";
-import { AiOutlineShopping } from "react-icons/ai";
-import { HiMiniBars3CenterLeft } from "react-icons/hi2";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLocation, useNavigate } from "react-router-dom";
-import { MdKeyboardArrowLeft, MdKeyboardArrowRight } from "react-icons/md";
+import { MdKeyboardArrowRight } from "react-icons/md";
 import { IoIosArrowDown, IoMdClose } from "react-icons/io";
+import {
+  Heart,
+  Menu,
+  Search,
+  ShoppingBag,
+  UserRound,
+  X,
+} from "lucide-react";
 import Button from "../Button";
 import { useShop } from "../../context/ShopContext";
 import ProductforTrendy from "../ProductforTrendy";
@@ -28,14 +31,13 @@ const Header = () => {
   const [show, setShow] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
   const [showCart, setShowCart] = useState(false);
-  const [showDesktopMenu, setShowDesktopMenu] = useState(false);
   const [activeMenu, setActiveMenu] = useState("main");
   const [showPage, setShowPage] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const searchRef = useRef(null);
+  const mobileSearchRef = useRef(null);
   const mobileNavRef = useRef(null);
-  const mobileMenuButtonRef = useRef(null);
   const {
     cart,
     cartCount,
@@ -57,7 +59,7 @@ const Header = () => {
     ? products.filter((product) =>
         [product.title, product.category, product.brand, ...(product.tags || [])]
           .filter(Boolean)
-          .some((value) => value.toLowerCase().includes(normalizedSearch)),
+          .some((value) => String(value).toLowerCase().includes(normalizedSearch)),
       ).slice(0, 6)
     : [];
   const [couponCode, setCouponCode] = useState("");
@@ -68,7 +70,6 @@ const Header = () => {
       if (event.key === "Escape") {
         setShowSearch(false);
         setShowCart(false);
-        setShowDesktopMenu(false);
         setShowLogin(false);
         setShow(false);
         setActiveMenu("main");
@@ -81,10 +82,23 @@ const Header = () => {
   }, []);
 
   useEffect(() => {
+    if (!show && !showCart && !showSearch) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [show, showCart, showSearch]);
+
+  useEffect(() => {
     if (!showSearch) return undefined;
 
     const closeSearchOnOutsideClick = (event) => {
-      if (!searchRef.current?.contains(event.target)) {
+      if (
+        !searchRef.current?.contains(event.target) &&
+        !mobileSearchRef.current?.contains(event.target)
+      ) {
         setShowSearch(false);
       }
     };
@@ -95,29 +109,8 @@ const Header = () => {
   }, [showSearch]);
 
   useEffect(() => {
-    if (!show) return undefined;
-
-    const closeMobileMenuOnOutsideClick = (event) => {
-      const clickedOutsideNav = !mobileNavRef.current?.contains(event.target);
-      const clickedOutsideToggle = !mobileMenuButtonRef.current?.contains(
-        event.target,
-      );
-
-      if (clickedOutsideNav && clickedOutsideToggle) {
-        setShow(false);
-        setActiveMenu("main");
-      }
-    };
-
-    document.addEventListener("mousedown", closeMobileMenuOnOutsideClick);
-    return () =>
-      document.removeEventListener("mousedown", closeMobileMenuOnOutsideClick);
-  }, [show]);
-
-  useEffect(() => {
     setShowSearch(false);
     setShowCart(false);
-    setShowDesktopMenu(false);
     setShowLogin(false);
     setShow(false);
     setActiveMenu("main");
@@ -129,27 +122,17 @@ const Header = () => {
   };
 
   const handleCart = () => {
-    setShowCart(!showCart);
-    setShowDesktopMenu(false);
+    setShowCart((current) => !current);
     setShowSearch(false);
-    setShow(false);
-    setActiveMenu("main");
-  };
-
-  const toggleDesktopMenu = () => {
-    setShowDesktopMenu((current) => !current);
-    setShowCart(false);
-    setShowSearch(false);
-    setShowLogin(false);
     setShow(false);
     setActiveMenu("main");
   };
 
   const handleSearch = () => {
-    setShowSearch(!showSearch);
+    setShowSearch((current) => !current);
     setShowPage(false);
-    setShowDesktopMenu(false);
     setShowCart(false);
+    setShow(false);
   };
 
   const submitSearch = (event) => {
@@ -168,9 +151,9 @@ const Header = () => {
           <Container>
             {/* large device header */}
             <div className="hidden lg:block ">
-              <div className="flex flex-col lg:flex-row gap-y-5 lg:justify-between items-center">
+              <div className="flex flex-col lg:flex-row gap-y-5 lg:w-full lg:items-center">
                 {/* right side */}
-                <div className="logoandNav flex flex-col lg:flex-row gap-y-5 lg:gap-x-14 items-center">
+                <div className="logoandNav flex flex-col lg:flex-1 lg:flex-row gap-y-5 lg:gap-x-14 items-center">
                   {/* logo */}
                   <div className="logo">
                     <Link to={"/"}>
@@ -178,8 +161,8 @@ const Header = () => {
                     </Link>
                   </div>
                   {/* navbar */}
-                  <nav>
-                    <ul className="flex gap-x-10  items-center mt-px">
+                  <nav className="lg:flex-1">
+                    <ul className="flex gap-x-10 items-center mt-px lg:justify-center">
                       <li className="font-Jost font-medium text-[14px] beforeAfterBlack">
                         <Link to={"/"}>HOME</Link>
                       </li>
@@ -187,16 +170,10 @@ const Header = () => {
                         <Link to="/shop">SHOP</Link>
                       </li>
                       <li className="font-Jost font-medium text-[14px] beforeAfterBlack">
-                        <Link to="/lookbook">COLLECTION</Link>
-                      </li>
-                      <li className="font-Jost font-medium text-[14px] beforeAfterBlack">
-                        <Link to="/blog">JOURNAL</Link>
-                      </li>
-                      <li className="font-Jost font-medium text-[14px] beforeAfterBlack">
-                        <Link to={"/lookbook"}>LOOKBOOK</Link>
+                        <Link to="/blog" aria-current={location.pathname === "/blog" ? "page" : undefined}>JOURNAL</Link>
                       </li>
                       <div
-                        className="pages"
+                        className="pages relative"
                         onMouseEnter={() => setShowPage(true)}
                         onMouseLeave={() => setShowPage(false)}
                       >
@@ -206,7 +183,8 @@ const Header = () => {
                           PAGES
                         </li>
                         {showPage && (
-                          <div className="absolute md:top-30 lg:top-19 left-1/2 -translate-x-1/2 p-10 w-[420px] bg-white z-99 border-t border-b border-[#E4E4E4] shadow-md">
+                          <div className="absolute top-full left-1/2 -translate-x-1/2 pt-2 w-[420px] z-99">
+                            <div className="p-10 bg-white border-t border-b border-[#E4E4E4] shadow-md">
                             <div className="product">
                               <div className="grid grid-cols-2 gap-x-10 gap-y-4 mt-3">
                                 <Link
@@ -216,10 +194,10 @@ const Header = () => {
                                   About Us
                                 </Link>
                                 <Link
-                                  to="/contact"
+                                  to="/lookbook"
                                   className="text-sm tracking-wide text-[#222222] font-Jost hover:text-gray-500 transition-colors text-left uppercase beforeAfterBlack"
                                 >
-                                  Contact Us
+                                  Lookbook
                                 </Link>
                                 <Link
                                   to="/locator"
@@ -247,21 +225,25 @@ const Header = () => {
                                 </Link>
                               </div>
                             </div>
+                            </div>
                           </div>
                         )}
                       </div>
+                      <li className="font-Jost font-medium text-[14px] beforeAfterBlack">
+                        <Link to="/contact">CONTACT</Link>
+                      </li>
                     </ul>
                   </nav>
                 </div>
                 {/* right side */}
-                <div className="icons">
-                  <div className="flex gap-x-8 items-center">
+                <div className="icons hidden lg:block">
+                  <div className="flex items-center gap-6">
                     {/* search bar */}
                     <div className="search" ref={searchRef}>
                       <Button
-                        btnText={<IoSearch size={20} className="cursor-pointer" />}
+                        btnText={<Search size={20} strokeWidth={1.75} className="cursor-pointer transition-opacity hover:opacity-60" />}
                         onClick={handleSearch}
-                        className="border-0 bg-transparent p-0 leading-none"
+                        className="flex h-5 w-5 items-center justify-center border-0 bg-transparent p-0 leading-none"
                         aria-label="Open product search"
                         aria-expanded={showSearch}
                       />
@@ -292,8 +274,9 @@ const Header = () => {
                                 <Button
                                   type="submit"
                                   btnText={
-                                    <IoSearch
+                                    <Search
                                       size={20}
+                                      strokeWidth={1.75}
                                       className="cursor-pointer absolute -top-1.5 right-0"
                                     />
                                   }
@@ -345,8 +328,10 @@ const Header = () => {
                       </div>
                     </div>
                     {/* login side bar */}
-                    <div className="login">
-                      <Link to={user ? "/dashboard" : "/login"}><FaRegUser size={20} className="cursor-pointer" /></Link>
+                    <div className="login flex h-5 w-5 items-center justify-center">
+                      <Link to={user ? "/dashboard" : "/login"} aria-label="Account">
+                        <UserRound size={20} strokeWidth={1.75} className="cursor-pointer transition-opacity hover:opacity-60" />
+                      </Link>
                       {showLogin && (
                         <>
                           <div
@@ -359,7 +344,7 @@ const Header = () => {
                                 Login
                               </h2>
                               <Button
-                                btnText={<IoMdClose size={20} />}
+                                btnText={<X size={20} strokeWidth={1.75} />}
                                 onClick={() => setShowLogin(false)}
                                 className="border-0 bg-transparent p-0"
                                 aria-label="Close account panel"
@@ -406,24 +391,25 @@ const Header = () => {
                         </>
                       )}
                     </div>
-                    <Link to="/dashboard" className="relative">
-                      <FaRegHeart size={20} className="cursor-pointer" />
-                      <span className="absolute -top-2 -right-2 text-[10px]">
+                    <Link to="/dashboard" aria-label={`Wishlist, ${wishlistCount} items`} className="relative flex h-5 w-5 items-center justify-center">
+                      <Heart size={20} strokeWidth={1.75} className="cursor-pointer transition-opacity hover:opacity-60" />
+                      <span className="absolute -top-2 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#B9A16B] px-1 text-[9px] leading-none text-white">
                         {wishlistCount}
                       </span>
                     </Link>
                     {/* cart side bar */}
-                    <div className="cart">
+                    <div className="cart relative flex h-5 w-5 items-center justify-center">
                       <Button
                         btnText={
                           <>
-                            <AiOutlineShopping
+                            <ShoppingBag
                               size={20}
-                              className="cursor-pointer"
+                              strokeWidth={1.75}
+                              className="cursor-pointer transition-opacity hover:opacity-60"
                             />
-                            <span className="absolute top-3 left-2">
-                              <span className="h-4 w-4 flex items-center justify-center text-center bg-[#B9A16B] rounded-full">
-                                <span className="text-white font-medium font-Jost text-[10px]">
+                              <span className="absolute -top-2 -right-2">
+                                <span className="h-4 min-w-4 flex items-center justify-center text-center bg-[#B9A16B] rounded-full px-1">
+                                  <span className="text-white font-medium font-Jost text-[9px] leading-none">
                                   {cartCount}
                                 </span>
                               </span>
@@ -431,7 +417,7 @@ const Header = () => {
                           </>
                         }
                         onClick={handleCart}
-                        className="relative border-0 bg-transparent p-0"
+                        className="relative flex h-5 w-5 items-center justify-center border-0 bg-transparent p-0"
                         aria-label={`Shopping cart, ${cartCount} items`}
                         aria-expanded={showCart}
                       />
@@ -447,7 +433,7 @@ const Header = () => {
                                 SHOPPING BAG ( {cartCount} )
                               </h2>
                               <Button
-                                btnText={<IoMdClose size={20} />}
+                                btnText={<X size={20} strokeWidth={1.75} />}
                                 onClick={() => setShowCart(false)}
                                 className="border-0 bg-transparent p-0"
                                 aria-label="Close cart"
@@ -471,95 +457,43 @@ const Header = () => {
                         </>
                       )}
                     </div>
-                    <Button
-                      btnText={
-                        showDesktopMenu ? (
-                          <IoMdClose size={20} />
-                        ) : (
-                          <HiMiniBars3CenterLeft size={20} />
-                        )
-                      }
-                      onClick={toggleDesktopMenu}
-                      className="relative z-[1001] border-0 bg-transparent p-0 leading-none"
-                      aria-label={
-                        showDesktopMenu
-                          ? "Close navigation menu"
-                          : "Open navigation menu"
-                      }
-                      aria-expanded={showDesktopMenu}
-                    />
-                    {showDesktopMenu && (
-                      <>
-                        <div
-                          onClick={() => setShowDesktopMenu(false)}
-                          className="fixed inset-0 bg-black/30 z-999"
-                        />
-                        <aside className="fixed top-0 right-0 h-full w-[420px] bg-white px-10 py-[33px] shadow-lg z-1000 overflow-y-auto animate-slideIn">
-                          <div className="flex justify-between items-center mb-[31px]">
-                            <h2 className="font-Jost font-medium text-[16px] text-[#222222] uppercase">
-                              MENU
-                            </h2>
-                            <Button
-                              btnText={<IoMdClose size={20} />}
-                              onClick={() => setShowDesktopMenu(false)}
-                              className="border-0 bg-transparent p-0"
-                              aria-label="Close navigation menu"
-                            />
-                          </div>
-                          <nav className="flex flex-col gap-y-5 font-Jost text-[14px] font-medium text-[#222222]">
-                            <Link to="/">HOME</Link>
-                            <Link to="/shop">SHOP</Link>
-                            <Link to="/lookbook">COLLECTION</Link>
-                            <Link to="/blog">JOURNAL</Link>
-                            <Link to="/lookbook">LOOKBOOK</Link>
-                            <div className="pt-5 border-t border-[#E4E4E4]">
-                              <h3 className="mb-4 text-sm font-medium text-[#767676]">
-                                PAGES
-                              </h3>
-                              <div className="flex flex-col gap-y-4">
-                                <Link to="/about">About Us</Link>
-                                <Link to="/contact">Contact Us</Link>
-                                <Link to="/locator">Store Locator</Link>
-                                <Link to="/tracking">Order Tracking</Link>
-                                <Link to="/shipping">FAQ &amp; Shipping</Link>
-                                <Link to="/terms">Terms &amp; Conditions</Link>
-                              </div>
-                            </div>
-                          </nav>
-                        </aside>
-                      </>
-                    )}
                   </div>
                 </div>
               </div>
             </div>
             {/* small device header */}
             <div className="fixed top-0 left-0 w-full z-99">
-              <div className="lg:hidden w-full relative bg-white p-4 lg:p-0">
-                <div className="flex justify-between items-center ">
-                  <div className="nav">
+              <div className="lg:hidden w-full relative bg-white p-4 max-[374px]:px-3 lg:p-0">
+                <div className="flex justify-between items-center gap-x-2 max-[374px]:gap-x-1">
+                  <div className="nav order-2 lg:order-none">
                     <Button
-                      ref={mobileMenuButtonRef}
                       btnText={
                         show ? (
-                          <IoMdClose size={20} />
+                          <X size={20} strokeWidth={1.75} />
                         ) : (
-                          <HiMiniBars3CenterLeft size={20} />
+                          <Menu size={20} strokeWidth={1.75} />
                         )
                       }
                       onClick={() => {
                         handleShow();
                         setActiveMenu("main");
                       }}
-                      className="border-0 bg-transparent p-0 leading-none"
+                      className="border-0 bg-transparent p-0 leading-none lg:hidden"
                       aria-label={
                         show ? "Close navigation menu" : "Open navigation menu"
                       }
                       aria-expanded={show}
                     />
+                    {show && (
+                      <div
+                        onClick={() => setShow(false)}
+                        className="fixed inset-0 top-14 bg-black/30 z-40"
+                        aria-hidden="true"
+                      />
+                    )}
                     <nav
                       ref={mobileNavRef}
-                      className={`absolute top-12 left-0 w-full min-h-screen z-50 py-5 bg-white origin-top transition-all duration-300 ease-in-out ${show ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 -translate-y-5 pointer-events-none"} px-3.5`}
+                      className={`fixed top-14 left-0 w-full max-w-[320px] h-[calc(100dvh-3.5rem)] overflow-x-hidden overflow-y-auto z-50 py-5 bg-white origin-top transition-all duration-300 ease-in-out ${show ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 -translate-y-5 pointer-events-none"} px-3.5`}
                     >
                       {/* Search Bar */}
                       <form
@@ -576,8 +510,9 @@ const Header = () => {
                         <Button
                           type="submit"
                           btnText={
-                            <IoSearch
-                              size={18}
+                            <Search
+                              size={20}
+                              strokeWidth={1.75}
                               className="absolute top-3 right-4 text-[#222222]"
                             />
                           }
@@ -594,15 +529,14 @@ const Header = () => {
                       )}
                       <div className="pb-[293px] border-b border-[#E4E4E4]">
                         {/* main menu */}
-                        {activeMenu === "main" && (
-                          <ul className="flex flex-col gap-y-5 mt-4">
+                        <ul className="flex flex-col gap-y-5 mt-4">
                             <li className="font-Jost font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer">
                               <Link
                                 to="/"
                                 onClick={() => setShow(false)}
                                 className="flex w-full justify-between items-center"
                               >
-                                HOME <MdKeyboardArrowRight size={18} />
+                                HOME
                               </Link>
                             </li>
                             <li className="font-Jost font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer">
@@ -615,54 +549,55 @@ const Header = () => {
                               </Link>
                             </li>
                             <li className="font-Jost font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer">
-                              <Link
-                                to="/lookbook"
-                                onClick={() => setShow(false)}
-                                className="flex w-full justify-between items-center"
-                              >
-                                COLLECTION <MdKeyboardArrowRight size={18} />
-                              </Link>
-                            </li>
-                            <li className="font-Jost font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer">
-                              <Link to="/blog" className="flex w-full justify-between items-center">
-                                JOURNAL <MdKeyboardArrowRight size={18} />
-                              </Link>
-                            </li>
-                            <li className="font-Jost font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer">
-                              <Link
-                                to="/lookbook"
-                                onClick={() => setShow(false)}
-                                className="flex w-full justify-between items-center"
-                              >
-                                LOOKBOOK <MdKeyboardArrowRight size={18} />
+                              <Link to="/blog" onClick={() => setShow(false)} className="flex w-full justify-between items-center">
+                                JOURNAL
                               </Link>
                             </li>
                             <li
-                              onClick={() => setActiveMenu("pages")}
-                              className="font-Jost font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer"
+                              className="font-Jost font-medium text-[14px] beforeAfterBlack flex justify-between items-center"
                             >
-                              PAGES <MdKeyboardArrowRight size={18} />
+                              <Button
+                                btnText={
+                                  <>
+                                    PAGES
+                                    <MdKeyboardArrowRight
+                                      size={18}
+                                      className={
+                                        activeMenu === "pages"
+                                          ? "rotate-90 transition-transform"
+                                          : "transition-transform"
+                                      }
+                                    />
+                                  </>
+                                }
+                                onClick={() =>
+                                  setActiveMenu((current) =>
+                                    current === "pages" ? "main" : "pages",
+                                  )
+                                }
+                                className="flex w-full items-center justify-between border-0 bg-transparent p-0 text-left"
+                                aria-expanded={activeMenu === "pages"}
+                              />
+                            </li>
+                            <li className="font-Jost font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer">
+                              <Link
+                                to="/contact"
+                                onClick={() => setShow(false)}
+                                className="flex w-full justify-between items-center"
+                              >
+                                CONTACT
+                              </Link>
                             </li>
                           </ul>
-                        )}
                         {/* pages sub menu */}
                         {activeMenu === "pages" && (
                           <div className="mt-4">
-                            <div
-                              onClick={() => setActiveMenu("main")}
-                              className="flex items-center gap-x-2 mb-5 cursor-pointer text-[#222222] pb-2 border-b border-[#E4E4E4]"
-                            >
-                              <MdKeyboardArrowLeft size={22} />
-                              <p className="font-Jost font-bold text-[13px] tracking-wide">
-                                PAGES
-                              </p>
-                            </div>
                             <ul className="flex flex-col gap-y-4">
                               <li className="font-Jost font-normal text-[14px] text-[#222222] cursor-pointer">
                                 <Link to="/about">About Us</Link>
                               </li>
                               <li className="font-Jost font-normal text-[14px] text-[#222222] cursor-pointer">
-                                <Link to="/contact">Contact Us</Link>
+                                <Link to="/lookbook" onClick={() => setShow(false)}>Lookbook</Link>
                               </li>
                               <li className="font-Jost font-normal text-[14px] text-[#222222] cursor-pointer">
                                 <Link to="/locator">Store Locator</Link>
@@ -686,8 +621,33 @@ const Header = () => {
                           to={user ? "/dashboard" : "/login"}
                           className="text-sm font-Jost font-bold text-[#222222] flex gap-x-[13px] items-center"
                         >
-                          <FaRegUser size={16} /> MY ACCOUNT
+                          <UserRound size={16} strokeWidth={1.75} /> MY ACCOUNT
                         </Link>
+                      </div>
+                      <div className="mt-5 flex flex-col gap-y-4 border-b border-[#E4E4E4] pb-5">
+                        <Link
+                          to="/dashboard"
+                          onClick={() => setShow(false)}
+                          className="flex items-center justify-between text-sm font-Jost font-medium text-[#222222]"
+                        >
+                          WISHLIST
+                          <span className="rounded-full bg-[#B9A16B] px-2 py-0.5 text-[10px] text-white">
+                            {wishlistCount}
+                          </span>
+                        </Link>
+                        <Button
+                          btnText={
+                            <span className="flex w-full items-center justify-between text-sm font-Jost font-medium text-[#222222]">
+                              SHOPPING CART
+                              <span className="rounded-full bg-[#B9A16B] px-2 py-0.5 text-[10px] text-white">
+                                {cartCount}
+                              </span>
+                            </span>
+                          }
+                          onClick={handleCart}
+                          className="w-full border-0 bg-transparent p-0 text-left"
+                          aria-label={`Open shopping cart, ${cartCount} items`}
+                        />
                       </div>
                       <div className="mt-5 flex gap-x-[27px] items-center">
                         <p className="text-sm font-Jost text-[#767676]">
@@ -721,52 +681,139 @@ const Header = () => {
                     </nav>
                   </div>
                   {/* logo */}
-                  <div className="logo">
+                  <div className="logo order-1 lg:order-none">
                     <Link to={"/"}>
-                      <Image imgSrc={logo} />
+                      <Image
+                        imgSrc={logo}
+                        className="max-[374px]:!w-[88px]"
+                        imgAlt="UOMO"
+                      />
                     </Link>
                   </div>
-                  <Link to="/dashboard" className="relative">
-                    <FaRegHeart size={20} className="cursor-pointer" />
-                    <span className="absolute -top-2 -right-2 text-[10px]">
-                      {wishlistCount}
-                    </span>
-                  </Link>
-                  {/* Cart Icon */}
-                  <div className="relative">
-                    <Button
-                      btnText={
-                        <>
-                          <AiOutlineShopping size={24} className="cursor-pointer" />
-                          <span className="absolute -top-1 -right-2">
-                            <span className="h-4 w-4 flex justify-center items-center bg-[#B9A16B] rounded-full">
-                              <span className="text-white font-medium font-Jost text-[10px]">
-                                {cartCount}
+                  <div className="flex items-center gap-x-5 max-[374px]:gap-x-2 lg:hidden">
+                    <div
+                      ref={mobileSearchRef}
+                      className="hidden"
+                    >
+                      <Button
+                        btnText={
+                          <Search
+                            size={20}
+                            strokeWidth={1.75}
+                            className="max-[374px]:scale-90 transition-opacity hover:opacity-60"
+                          />
+                        }
+                        onClick={handleSearch}
+                        className="hidden border-0 bg-transparent p-0 leading-none"
+                        aria-label="Open product search"
+                        aria-expanded={showSearch}
+                      />
+                      {showSearch && (
+                        <div className="fixed top-14 left-0 z-[1000] w-screen max-w-[320px] min-[321px]:max-w-full max-h-[calc(100dvh-3.5rem)] overflow-x-hidden overflow-y-auto bg-white border-y border-[#E4E4E4] px-4 py-5 shadow-md">
+                          <form onSubmit={submitSearch} className="flex items-center">
+                            <input
+                              autoFocus
+                              value={searchQuery}
+                              onChange={(event) =>
+                                setSearchQuery(event.target.value)
+                              }
+                              type="search"
+                              placeholder="SEARCH PRODUCTS"
+                              aria-label="Search products"
+                              className="min-w-0 w-full border-b border-[#767676] py-2 text-sm font-Jost outline-none"
+                            />
+                            <Button
+                              type="submit"
+                              btnText={<Search size={20} strokeWidth={1.75} />}
+                              className="ml-3 border-0 bg-transparent p-0"
+                              aria-label="Submit search"
+                            />
+                            <Button
+                              btnText={<X size={20} strokeWidth={1.75} />}
+                              onClick={() => setShowSearch(false)}
+                              className="ml-3 border-0 bg-transparent p-0"
+                              aria-label="Close search"
+                            />
+                          </form>
+                          {searchResults.length > 0 && (
+                            <div className="grid grid-cols-2 gap-3 pt-4">
+                              {searchResults.map((product) => (
+                                <ProductforTrendy
+                                  key={product.id}
+                                  product={product}
+                                  productId={product.id}
+                                  productImg={product.thumbnail}
+                                  productType={product.category}
+                                  productTitle={product.title}
+                                  productPrice={product.price}
+                                  offerPrice={product.offerPrice}
+                                />
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                    <Link
+                      to={user ? "/dashboard" : "/login"}
+                      aria-label="Account"
+                      className="hidden h-8 w-8 items-center justify-center leading-none"
+                    >
+                      <UserRound size={20} strokeWidth={1.75} className="max-[374px]:scale-90 transition-opacity hover:opacity-60" />
+                    </Link>
+                    <Link
+                      to="/dashboard"
+                      aria-label={`Wishlist, ${wishlistCount} items`}
+                      className="hidden relative h-8 w-8 items-center justify-center"
+                    >
+                      <Heart
+                        size={20}
+                        strokeWidth={1.75}
+                        className="cursor-pointer max-[374px]:scale-90 transition-opacity hover:opacity-60"
+                      />
+                      <span className="absolute -top-2 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#B9A16B] px-1 text-[9px] leading-none text-white">
+                        {wishlistCount}
+                      </span>
+                    </Link>
+                    {/* Cart Icon */}
+                    <div className="relative">
+                      <Button
+                        btnText={
+                          <>
+                            <ShoppingBag
+                              size={20}
+                              strokeWidth={1.75}
+                              className="cursor-pointer max-[374px]:scale-90 transition-opacity hover:opacity-60"
+                            />
+                            <span className="absolute -top-2 -right-2">
+                              <span className="h-4 min-w-4 flex justify-center items-center bg-[#B9A16B] rounded-full px-1">
+                                <span className="text-white font-medium font-Jost text-[9px] leading-none">
+                                  {cartCount}
+                                </span>
                               </span>
                             </span>
-                          </span>
-                        </>
-                      }
-                      onClick={handleCart}
-                      className="relative border-0 bg-transparent p-0"
-                      aria-label={`Shopping cart, ${cartCount} items`}
-                      aria-expanded={showCart}
-                    />
-                    {showCart && (
+                          </>
+                        }
+                        onClick={handleCart}
+                        className="hidden relative h-8 w-8 items-center justify-center border-0 bg-transparent p-0"
+                        aria-label={`Shopping cart, ${cartCount} items`}
+                        aria-expanded={showCart}
+                      />
+                      {showCart && (
                       <>
                         {/* Overlay */}
                         <div
                           onClick={() => setShowCart(false)}
                           className="fixed inset-0 bg-black/30 z-999"
                         />
-                        <div className="fixed top-0 right-0 h-full w-full sm:w-[420px] bg-[#FAF9F8] px-5 sm:px-10 py-6 sm:py-[33px] shadow-lg z-1000 overflow-y-auto animate-slideIn">
+                        <div className="fixed top-0 right-0 h-full w-screen max-w-[320px] min-[321px]:max-w-[420px] bg-[#FAF9F8] px-4 min-[360px]:px-5 sm:px-10 py-6 sm:py-[33px] shadow-lg z-1000 overflow-x-hidden overflow-y-auto animate-slideIn">
                           {/* Header */}
                           <div className="flex justify-between items-center mb-8 sm:mb-14">
                             <h2 className="font-Jost font-medium text-[16px] text-[#222222] uppercase">
                               SHOPPING BAG ( {cartCount} )
                             </h2>
                             <Button
-                              btnText={<IoMdClose size={20} />}
+                              btnText={<X size={20} strokeWidth={1.75} />}
                               onClick={() => setShowCart(false)}
                               className="border-0 bg-transparent p-0"
                               aria-label="Close cart"
@@ -791,6 +838,7 @@ const Header = () => {
                         </div>
                       </>
                     )}
+                    </div>
                   </div>
                 </div>
               </div>
