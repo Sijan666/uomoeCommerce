@@ -9,7 +9,7 @@ const Ads = () => {
             <div className="pt-[83px] pb-[102px]">
                 <Container>
                     <div className="heading text-center">
-                        <h3 className='md:text-[35px] text-[25px] font-Jost text-[#212529]'>@UOMO</h3>
+                        <h3 className='md:text-[35px] text-[25px] font-sans text-[#212529]'>@UOMO</h3>
                     </div>
                     <div className="mt-8.5">
                         <div className="grid md:grid-cols-6 grid-cols-3 gap-1.5">
