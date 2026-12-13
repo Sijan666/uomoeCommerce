@@ -1,4 +1,5 @@
 import Container from "../Container";
+import CartDrawer from "../CartDrawer";
 import Image from "../Image";
 import logo from "/logo.png";
 import {
@@ -12,7 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLocation, useNavigate } from "react-router-dom";
 import { MdKeyboardArrowRight } from "react-icons/md";
-import { IoIosArrowDown, IoMdClose } from "react-icons/io";
+import { IoIosArrowDown } from "react-icons/io";
 import {
   Heart,
   Menu,
@@ -23,7 +24,7 @@ import {
 } from "lucide-react";
 import Button from "../Button";
 import { useShop } from "../../context/ShopContext";
-import ProductforTrendy from "../ProductforTrendy";
+import ProductCard from "../ProductCard";
 
 
 
@@ -39,16 +40,8 @@ const Header = () => {
   const mobileSearchRef = useRef(null);
   const mobileNavRef = useRef(null);
   const {
-    cart,
     cartCount,
     wishlistCount,
-    subtotal,
-    total,
-    shipping,
-    setShipping,
-    changeQuantity,
-    removeFromCart,
-    applyCoupon,
     products,
     user,
   } = useShop();
@@ -62,8 +55,6 @@ const Header = () => {
           .some((value) => String(value).toLowerCase().includes(normalizedSearch)),
       ).slice(0, 6)
     : [];
-  const [couponCode, setCouponCode] = useState("");
-  const money = (value) => `$${Number(value).toFixed(2)}`;
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -163,13 +154,13 @@ const Header = () => {
                   {/* navbar */}
                   <nav className="lg:flex-1">
                     <ul className="flex gap-x-10 items-center mt-px lg:justify-center">
-                      <li className="font-Jost font-medium text-[14px] beforeAfterBlack">
+                      <li className="font-sans font-medium text-[14px] beforeAfterBlack">
                         <Link to={"/"}>HOME</Link>
                       </li>
-                      <li className="font-Jost font-medium text-[14px] beforeAfterBlack">
+                      <li className="font-sans font-medium text-[14px] beforeAfterBlack">
                         <Link to="/shop">SHOP</Link>
                       </li>
-                      <li className="font-Jost font-medium text-[14px] beforeAfterBlack">
+                      <li className="font-sans font-medium text-[14px] beforeAfterBlack">
                         <Link to="/blog" aria-current={location.pathname === "/blog" ? "page" : undefined}>JOURNAL</Link>
                       </li>
                       <div
@@ -178,7 +169,7 @@ const Header = () => {
                         onMouseLeave={() => setShowPage(false)}
                       >
                         <li
-                          className="font-Jost font-medium text-[14px] beforeAfterBlack relative"
+                          className="font-sans font-medium text-[14px] beforeAfterBlack relative"
                         >
                           PAGES
                         </li>
@@ -189,37 +180,31 @@ const Header = () => {
                               <div className="grid grid-cols-2 gap-x-10 gap-y-4 mt-3">
                                 <Link
                                   to="/about"
-                                  className="text-sm tracking-wide text-[#222222] font-Jost hover:text-gray-500 transition-colors text-left uppercase beforeAfterBlack"
+                                  className="text-sm tracking-wide text-[#222222] font-sans hover:text-gray-500 transition-colors text-left uppercase beforeAfterBlack"
                                 >
                                   About Us
                                 </Link>
                                 <Link
-                                  to="/lookbook"
-                                  className="text-sm tracking-wide text-[#222222] font-Jost hover:text-gray-500 transition-colors text-left uppercase beforeAfterBlack"
-                                >
-                                  Lookbook
-                                </Link>
-                                <Link
                                   to="/locator"
-                                  className="text-sm tracking-wide text-[#222222] font-Jost hover:text-gray-500 transition-colors text-left uppercase beforeAfterBlack"
+                                  className="text-sm tracking-wide text-[#222222] font-sans hover:text-gray-500 transition-colors text-left uppercase beforeAfterBlack"
                                 >
                                   Store Locator
                                 </Link>
                                 <Link
                                   to="/tracking"
-                                  className="text-sm tracking-wide text-[#222222] font-Jost hover:text-gray-500 transition-colors text-left uppercase beforeAfterBlack"
+                                  className="text-sm tracking-wide text-[#222222] font-sans hover:text-gray-500 transition-colors text-left uppercase beforeAfterBlack"
                                 >
                                   Order Tracking
                                 </Link>
                                 <Link
-                                  to="/shipping"
-                                  className="text-sm tracking-wide text-[#222222] font-Jost hover:text-gray-500 transition-colors text-left uppercase beforeAfterBlack"
+                                  to="/faq"
+                                  className="text-sm tracking-wide text-[#222222] font-sans hover:text-gray-500 transition-colors text-left uppercase beforeAfterBlack"
                                 >
                                   FAQ &amp; Shipping
                                 </Link>
                                 <Link
                                   to="/terms"
-                                  className="text-sm tracking-wide text-[#222222] font-Jost hover:text-gray-500 transition-colors text-left uppercase beforeAfterBlack"
+                                  className="text-sm tracking-wide text-[#222222] font-sans hover:text-gray-500 transition-colors text-left uppercase beforeAfterBlack"
                                 >
                                   Terms &amp; Conditions
                                 </Link>
@@ -229,7 +214,7 @@ const Header = () => {
                           </div>
                         )}
                       </div>
-                      <li className="font-Jost font-medium text-[14px] beforeAfterBlack">
+                      <li className="font-sans font-medium text-[14px] beforeAfterBlack">
                         <Link to="/contact">CONTACT</Link>
                       </li>
                     </ul>
@@ -250,11 +235,11 @@ const Header = () => {
                       <div
                         inert={!showSearch}
                         aria-hidden={!showSearch}
-                        className={`absolute md:top-30 lg:top-19 left-0 p-10 w-full bg-white z-99 border-t border-b border-[#E4E4E4] transition-all duration-300 ease-in-out ${showSearch ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 -translate-y-2 pointer-events-none"}`}
+                        className={`absolute md:top-30 lg:top-19 left-0 p-10 w-full bg-white z-99 border-t border-b border-[#E4E4E4] transition-[opacity,visibility] duration-300 ease-in-out ${showSearch ? "visible opacity-100 pointer-events-auto" : "invisible opacity-0 pointer-events-none"}`}
                       >
                         <Container>
                           <div className="my-15">
-                            <h4 className="text-sm font-medium font-Jost text-[#767676]">
+                            <h4 className="text-sm font-medium font-sans text-[#767676]">
                               WHAT ARE YOU LOOKING FOR?
                             </h4>
                             <form
@@ -268,7 +253,7 @@ const Header = () => {
                                 }
                                 type="text"
                                 placeholder="SEARCH PRODUCTS"
-                                className="py-2.5 border-b-2 border-[#767676] outline-none w-full text-sm font-medium font-Jost text-[#767676]"
+                                className="py-2.5 border-b-2 border-[#767676] outline-none w-full text-sm font-medium font-sans text-[#767676]"
                               />
                               <div className="relative">
                                 <Button
@@ -288,7 +273,7 @@ const Header = () => {
                             {searchResults.length > 0 && (
                               <div className="grid grid-cols-2 md:grid-cols-3 gap-5 mt-6">
                                 {searchResults.map((product) => (
-                                  <ProductforTrendy
+                                  <ProductCard
                                     key={product.id}
                                     product={product}
                                     productId={product.id}
@@ -302,10 +287,10 @@ const Header = () => {
                               </div>
                             )}
                             <div className="pt-7.5 flex flex-col gap-[9px]">
-                              <h4 className="text-sm font-medium font-Jost text-[#767676]">
+                              <h4 className="text-sm font-medium font-sans text-[#767676]">
                                 QUICKLINKS
                               </h4>
-                              <ul className="flex flex-col gap-[9px] text-sm text-[#222222] font-Jost">
+                              <ul className="flex flex-col gap-[9px] text-sm text-[#222222] font-sans">
                                 <li className="leading-[35px] cursor-pointer">
                                   New Arrivals
                                 </li>
@@ -329,7 +314,7 @@ const Header = () => {
                     </div>
                     {/* login side bar */}
                     <div className="login flex h-5 w-5 items-center justify-center">
-                      <Link to={user ? "/dashboard" : "/login"} aria-label="Account">
+                      <Link to={user ? "/profile" : "/login"} aria-label="Account">
                         <UserRound size={20} strokeWidth={1.75} className="cursor-pointer transition-opacity hover:opacity-60" />
                       </Link>
                       {showLogin && (
@@ -340,7 +325,7 @@ const Header = () => {
                           />
                           <div className="fixed top-0 right-0 h-full w-[420px] bg-white px-10 py-[33px] shadow-lg z-1000 overflow-y-auto animate-slideIn">
                             <div className="flex justify-between items-center mb-[31px]">
-                              <h2 className="font-Jost font-medium text-[16px] text-[#222222] uppercase">
+                              <h2 className="font-sans font-medium text-[16px] text-[#222222] uppercase">
                                 Login
                               </h2>
                               <Button
@@ -369,19 +354,19 @@ const Header = () => {
                                 <input type="checkbox" id="remember" className="w-4 h-4" />
                                 <label
                                   htmlFor="remember"
-                                  className="font-Jost text-[14px] leading-[26px] text-[#767676]"
+                                  className="font-sans text-[14px] leading-[26px] text-[#767676]"
                                 >
                                   Remember me
                                 </label>
                               </div>
-                              <button className="font-Jost text-[14px] leading-6 text-[#222222] underline cursor-pointer">
+                              <button className="font-sans text-[14px] leading-6 text-[#222222] underline cursor-pointer">
                                 Lost password?
                               </button>
                             </div>
-                            <button className="w-full cursor-pointer bg-[#222222] text-white font-Jost font-medium text-[14px] py-[18px] hover:bg-[#333333] transition-colors uppercase mb-6">
+                            <button className="w-full cursor-pointer bg-[#222222] text-white font-sans font-medium text-[14px] py-[18px] hover:bg-[#333333] transition-colors uppercase mb-6">
                               Log In
                             </button>
-                            <p className="font-Jost text-[14px] leading-6 text-[#767676] text-center">
+                            <p className="font-sans text-[14px] leading-6 text-[#767676] text-center">
                               No account yet?{" "}
                               <button className="text-[#222222] underline cursor-pointer">
                                 Create Account
@@ -391,7 +376,7 @@ const Header = () => {
                         </>
                       )}
                     </div>
-                    <Link to="/dashboard" aria-label={`Wishlist, ${wishlistCount} items`} className="relative flex h-5 w-5 items-center justify-center">
+                    <Link to="/wishlist" aria-label={`Wishlist, ${wishlistCount} items`} className="relative flex h-5 w-5 items-center justify-center">
                       <Heart size={20} strokeWidth={1.75} className="cursor-pointer transition-opacity hover:opacity-60" />
                       <span className="absolute -top-2 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#B9A16B] px-1 text-[9px] leading-none text-white">
                         {wishlistCount}
@@ -409,7 +394,7 @@ const Header = () => {
                             />
                               <span className="absolute -top-2 -right-2">
                                 <span className="h-4 min-w-4 flex items-center justify-center text-center bg-[#B9A16B] rounded-full px-1">
-                                  <span className="text-white font-medium font-Jost text-[9px] leading-none">
+                                  <span className="text-white font-medium font-sans text-[9px] leading-none">
                                   {cartCount}
                                 </span>
                               </span>
@@ -421,41 +406,6 @@ const Header = () => {
                         aria-label={`Shopping cart, ${cartCount} items`}
                         aria-expanded={showCart}
                       />
-                      {showCart && (
-                        <>
-                          <div
-                            onClick={() => setShowCart(false)}
-                            className="fixed inset-0 bg-black/30 z-999"
-                          />
-                          <div className="fixed top-0 right-0 h-full w-[420px] bg-[#FAF9F8] px-10 py-[33px] shadow-lg z-1000 overflow-y-auto animate-slideIn">
-                            <div className="flex justify-between items-center mb-14 ">
-                              <h2 className="font-Jost font-medium text-[16px] text-[#222222] uppercase">
-                                SHOPPING BAG ( {cartCount} )
-                              </h2>
-                              <Button
-                                btnText={<X size={20} strokeWidth={1.75} />}
-                                onClick={() => setShowCart(false)}
-                                className="border-0 bg-transparent p-0"
-                                aria-label="Close cart"
-                              />
-                            </div>
-                            <div className="flex flex-col gap-y-5 pb-[155px] border-b border-[#E4E4E4]">
-                              {cart.length ? cart.map((item) => <div key={`${item.id}-${item.size}-${item.color}`} className="pb-5 border-b border-[#E4E4E4]"><div className="flex justify-between"><div className="flex gap-x-5"><Image imgSrc={item.image} imgAlt={item.title}/><div><h4 className="text-base font-Jost text-[#222222] pb-0.5">{item.title}</h4><p className="text-sm font-Jost text-[#767676]">Color: {item.color}</p><p className="text-sm font-Jost text-[#767676]">Size: {item.size}</p><div className="flex gap-x-2.5 items-center mt-2"><Button btnText="-" onClick={() => changeQuantity(item.id,-1,item.size,item.color)} className="text-sm font-Jost text-[#767676] cursor-pointer"/><p className="text-sm font-Jost text-[#767676]">{item.quantity}</p><Button btnText="+" onClick={() => changeQuantity(item.id,1,item.size,item.color)} className="text-sm font-Jost text-[#767676] cursor-pointer"/></div></div></div><div className="flex flex-col justify-between items-end"><Button btnText={<IoMdClose size={20}/>} onClick={() => removeFromCart(item.id,item.size,item.color)} className="cursor-pointer"/><h4 className="text-[18px] font-Jost text-[#222222]">{money(item.price*item.quantity)}</h4></div></div></div>) : <p className="py-6 text-sm font-Jost text-[#767676]">Your cart is empty.</p>}
-                            </div>
-                            <div className="mt-4 flex flex-col gap-y-5">
-                              <div className="flex justify-between">
-                                <h4 className="text-sm font-Jost font-medium text-[#222222]">SUBTOTAL:</h4>
-                                <h4 className="text-sm font-Jost font-medium text-[#222222]">{money(subtotal)}</h4>
-                              </div>
-                              <div className="flex"><input value={couponCode} onChange={(event)=>setCouponCode(event.target.value)} placeholder="Coupon Code" className="w-full px-2 text-sm font-Jost"/><Button btnText="APPLY" onClick={()=>applyCoupon(couponCode)} className="text-xs font-Jost" /></div>
-                              <div className="flex gap-x-3 text-xs font-Jost">{['Free','Flat Rate','Local Pickup'].map((method)=><label key={method}><input type="radio" name="drawer-shipping" checked={shipping===method} onChange={()=>setShipping(method)}/>{method}</label>)}</div>
-                              <p className="text-sm font-Jost">TOTAL: {money(total)}</p>
-                              <Link to="/cart" onClick={() => setShowCart(false)}><Button btnText={'View Cart'} className={'uppercase text-sm font-Jost font-medium hover:text-[#222222] text-white bg-[#222222] hover:bg-[#E4E4E4] pt-[22px] pb-3.5'} /></Link>
-                            <Link to={'/shipping'} onClick={() => setShowCart(false)}><Button btnText={'Checkout'} className={'uppercase text-sm font-Jost font-medium hover:text-[#222222] text-white bg-[#222222] hover:bg-[#E4E4E4] pt-[22px] pb-3.5'} /></Link>
-                          </div>
-                          </div>
-                        </>
-                      )}
                     </div>
                   </div>
                 </div>
@@ -493,7 +443,9 @@ const Header = () => {
                     )}
                     <nav
                       ref={mobileNavRef}
-                      className={`fixed top-14 left-0 w-full max-w-[320px] h-[calc(100dvh-3.5rem)] overflow-x-hidden overflow-y-auto z-50 py-5 bg-white origin-top transition-all duration-300 ease-in-out ${show ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 -translate-y-5 pointer-events-none"} px-3.5`}
+                      inert={!show}
+                      aria-hidden={!show}
+                      className={`fixed top-14 left-0 w-full max-w-[320px] h-[calc(100dvh-3.5rem)] overflow-x-hidden overflow-y-auto z-50 py-5 bg-white transition-[opacity,visibility] duration-300 ease-in-out ${show ? "visible opacity-100 pointer-events-auto" : "invisible opacity-0 pointer-events-none"} px-3.5`}
                     >
                       {/* Search Bar */}
                       <form
@@ -523,14 +475,14 @@ const Header = () => {
                       {searchResults.length > 0 && (
                         <div className="grid grid-cols-2 gap-4 mt-4">
                           {searchResults.map((product) => (
-                            <ProductforTrendy key={product.id} product={product} productId={product.id} productImg={product.thumbnail} productType={product.category} productTitle={product.title} productPrice={product.price} offerPrice={product.offerPrice} />
+                            <ProductCard key={product.id} product={product} productId={product.id} productImg={product.thumbnail} productType={product.category} productTitle={product.title} productPrice={product.price} offerPrice={product.offerPrice} />
                           ))}
                         </div>
                       )}
                       <div className="pb-[293px] border-b border-[#E4E4E4]">
                         {/* main menu */}
                         <ul className="flex flex-col gap-y-5 mt-4">
-                            <li className="font-Jost font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer">
+                            <li className="font-sans font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer">
                               <Link
                                 to="/"
                                 onClick={() => setShow(false)}
@@ -539,7 +491,7 @@ const Header = () => {
                                 HOME
                               </Link>
                             </li>
-                            <li className="font-Jost font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer">
+                            <li className="font-sans font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer">
                               <Link
                                 to="/shop"
                                 onClick={() => setShow(false)}
@@ -548,13 +500,13 @@ const Header = () => {
                                 SHOP
                               </Link>
                             </li>
-                            <li className="font-Jost font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer">
+                            <li className="font-sans font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer">
                               <Link to="/blog" onClick={() => setShow(false)} className="flex w-full justify-between items-center">
                                 JOURNAL
                               </Link>
                             </li>
                             <li
-                              className="font-Jost font-medium text-[14px] beforeAfterBlack flex justify-between items-center"
+                              className="font-sans font-medium text-[14px] beforeAfterBlack flex justify-between items-center"
                             >
                               <Button
                                 btnText={
@@ -579,7 +531,7 @@ const Header = () => {
                                 aria-expanded={activeMenu === "pages"}
                               />
                             </li>
-                            <li className="font-Jost font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer">
+                            <li className="font-sans font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer">
                               <Link
                                 to="/contact"
                                 onClick={() => setShow(false)}
@@ -593,22 +545,19 @@ const Header = () => {
                         {activeMenu === "pages" && (
                           <div className="mt-4">
                             <ul className="flex flex-col gap-y-4">
-                              <li className="font-Jost font-normal text-[14px] text-[#222222] cursor-pointer">
+                              <li className="font-sans font-normal text-[14px] text-[#222222] cursor-pointer">
                                 <Link to="/about">About Us</Link>
                               </li>
-                              <li className="font-Jost font-normal text-[14px] text-[#222222] cursor-pointer">
-                                <Link to="/lookbook" onClick={() => setShow(false)}>Lookbook</Link>
-                              </li>
-                              <li className="font-Jost font-normal text-[14px] text-[#222222] cursor-pointer">
+                              <li className="font-sans font-normal text-[14px] text-[#222222] cursor-pointer">
                                 <Link to="/locator">Store Locator</Link>
                               </li>
-                              <li className="font-Jost font-normal text-[14px] text-[#222222] cursor-pointer">
+                              <li className="font-sans font-normal text-[14px] text-[#222222] cursor-pointer">
                                 <Link to="/tracking">Order Tracking</Link>
                               </li>
-                              <li className="font-Jost font-normal text-[14px] text-[#222222] cursor-pointer">
-                                <Link to="/shipping">FAQ &amp; Shipping</Link>
+                              <li className="font-sans font-normal text-[14px] text-[#222222] cursor-pointer">
+                                <Link to="/faq">FAQ &amp; Shipping</Link>
                               </li>
-                              <li className="font-Jost font-normal text-[14px] text-[#222222] cursor-pointer">
+                              <li className="font-sans font-normal text-[14px] text-[#222222] cursor-pointer">
                                 <Link to="/terms">Terms &amp; Conditions</Link>
                               </li>
                             </ul>
@@ -618,17 +567,17 @@ const Header = () => {
                       {/* icons */}
                       <div className=" mt-7.5">
                         <Link
-                          to={user ? "/dashboard" : "/login"}
-                          className="text-sm font-Jost font-bold text-[#222222] flex gap-x-[13px] items-center"
+                          to={user ? "/profile" : "/login"}
+                          className="text-sm font-sans font-bold text-[#222222] flex gap-x-[13px] items-center"
                         >
                           <UserRound size={16} strokeWidth={1.75} /> MY ACCOUNT
                         </Link>
                       </div>
                       <div className="mt-5 flex flex-col gap-y-4 border-b border-[#E4E4E4] pb-5">
                         <Link
-                          to="/dashboard"
+                          to="/wishlist"
                           onClick={() => setShow(false)}
-                          className="flex items-center justify-between text-sm font-Jost font-medium text-[#222222]"
+                          className="flex items-center justify-between text-sm font-sans font-medium text-[#222222]"
                         >
                           WISHLIST
                           <span className="rounded-full bg-[#B9A16B] px-2 py-0.5 text-[10px] text-white">
@@ -637,7 +586,7 @@ const Header = () => {
                         </Link>
                         <Button
                           btnText={
-                            <span className="flex w-full items-center justify-between text-sm font-Jost font-medium text-[#222222]">
+                            <span className="flex w-full items-center justify-between text-sm font-sans font-medium text-[#222222]">
                               SHOPPING CART
                               <span className="rounded-full bg-[#B9A16B] px-2 py-0.5 text-[10px] text-white">
                                 {cartCount}
@@ -650,22 +599,22 @@ const Header = () => {
                         />
                       </div>
                       <div className="mt-5 flex gap-x-[27px] items-center">
-                        <p className="text-sm font-Jost text-[#767676]">
+                        <p className="text-sm font-sans text-[#767676]">
                           Language
                         </p>
                         <div className="flex items-center gap-x-4 cursor-pointer">
-                          <h4 className="text-[13px] font-Jost text-[#222222]">
+                          <h4 className="text-[13px] font-sans text-[#222222]">
                             United Kingdom | English
                           </h4>
                           <IoIosArrowDown size={14} />
                         </div>
                       </div>
                       <div className="mt-4 flex gap-x-[31px] items-center">
-                        <p className="text-sm font-Jost text-[#767676]">
+                        <p className="text-sm font-sans text-[#767676]">
                           Currency
                         </p>
                         <div className="flex items-center gap-x-4 cursor-pointer">
-                          <h4 className="text-[13px] font-Jost text-[#222222]">
+                          <h4 className="text-[13px] font-sans text-[#222222]">
                             $ USD
                           </h4>
                           <IoIosArrowDown size={14} />
@@ -700,7 +649,7 @@ const Header = () => {
                           <Search
                             size={20}
                             strokeWidth={1.75}
-                            className="max-[374px]:scale-90 transition-opacity hover:opacity-60"
+                            className="transition-opacity hover:opacity-60"
                           />
                         }
                         onClick={handleSearch}
@@ -720,7 +669,7 @@ const Header = () => {
                               type="search"
                               placeholder="SEARCH PRODUCTS"
                               aria-label="Search products"
-                              className="min-w-0 w-full border-b border-[#767676] py-2 text-sm font-Jost outline-none"
+                              className="min-w-0 w-full border-b border-[#767676] py-2 text-sm font-sans outline-none"
                             />
                             <Button
                               type="submit"
@@ -738,7 +687,7 @@ const Header = () => {
                           {searchResults.length > 0 && (
                             <div className="grid grid-cols-2 gap-3 pt-4">
                               {searchResults.map((product) => (
-                                <ProductforTrendy
+                                <ProductCard
                                   key={product.id}
                                   product={product}
                                   productId={product.id}
@@ -755,21 +704,21 @@ const Header = () => {
                       )}
                     </div>
                     <Link
-                      to={user ? "/dashboard" : "/login"}
+                      to={user ? "/profile" : "/login"}
                       aria-label="Account"
                       className="hidden h-8 w-8 items-center justify-center leading-none"
                     >
-                      <UserRound size={20} strokeWidth={1.75} className="max-[374px]:scale-90 transition-opacity hover:opacity-60" />
+                      <UserRound size={20} strokeWidth={1.75} className="transition-opacity hover:opacity-60" />
                     </Link>
                     <Link
-                      to="/dashboard"
+                      to="/wishlist"
                       aria-label={`Wishlist, ${wishlistCount} items`}
                       className="hidden relative h-8 w-8 items-center justify-center"
                     >
                       <Heart
                         size={20}
                         strokeWidth={1.75}
-                        className="cursor-pointer max-[374px]:scale-90 transition-opacity hover:opacity-60"
+                        className="cursor-pointer transition-opacity hover:opacity-60"
                       />
                       <span className="absolute -top-2 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#B9A16B] px-1 text-[9px] leading-none text-white">
                         {wishlistCount}
@@ -783,11 +732,11 @@ const Header = () => {
                             <ShoppingBag
                               size={20}
                               strokeWidth={1.75}
-                              className="cursor-pointer max-[374px]:scale-90 transition-opacity hover:opacity-60"
+                              className="cursor-pointer transition-opacity hover:opacity-60"
                             />
                             <span className="absolute -top-2 -right-2">
                               <span className="h-4 min-w-4 flex justify-center items-center bg-[#B9A16B] rounded-full px-1">
-                                <span className="text-white font-medium font-Jost text-[9px] leading-none">
+                                <span className="text-white font-medium font-sans text-[9px] leading-none">
                                   {cartCount}
                                 </span>
                               </span>
@@ -799,45 +748,6 @@ const Header = () => {
                         aria-label={`Shopping cart, ${cartCount} items`}
                         aria-expanded={showCart}
                       />
-                      {showCart && (
-                      <>
-                        {/* Overlay */}
-                        <div
-                          onClick={() => setShowCart(false)}
-                          className="fixed inset-0 bg-black/30 z-999"
-                        />
-                        <div className="fixed top-0 right-0 h-full w-screen max-w-[320px] min-[321px]:max-w-[420px] bg-[#FAF9F8] px-4 min-[360px]:px-5 sm:px-10 py-6 sm:py-[33px] shadow-lg z-1000 overflow-x-hidden overflow-y-auto animate-slideIn">
-                          {/* Header */}
-                          <div className="flex justify-between items-center mb-8 sm:mb-14">
-                            <h2 className="font-Jost font-medium text-[16px] text-[#222222] uppercase">
-                              SHOPPING BAG ( {cartCount} )
-                            </h2>
-                            <Button
-                              btnText={<X size={20} strokeWidth={1.75} />}
-                              onClick={() => setShowCart(false)}
-                              className="border-0 bg-transparent p-0"
-                              aria-label="Close cart"
-                            />
-                          </div>
-                          <div className="flex flex-col gap-y-5 pb-[100px] sm:pb-[155px] border-b border-[#E4E4E4]">{cart.length ? cart.map((item) => <div key={`${item.id}-${item.size}-${item.color}`} className="pb-5 border-b border-[#E4E4E4]"><div className="flex justify-between"><div className="flex gap-x-3 sm:gap-x-5"><Image imgSrc={item.image} imgAlt={item.title}/><div><h4 className="text-base font-Jost text-[#222222] pb-0.5">{item.title}</h4><p className="text-sm font-Jost text-[#767676]">Color: {item.color}</p><p className="text-sm font-Jost text-[#767676]">Size: {item.size}</p><div className="flex gap-x-2.5 items-center mt-2"><Button btnText="-" onClick={() => changeQuantity(item.id,-1,item.size,item.color)} className="text-sm font-Jost text-[#767676] cursor-pointer"/><p className="text-sm font-Jost text-[#767676]">{item.quantity}</p><Button btnText="+" onClick={() => changeQuantity(item.id,1,item.size,item.color)} className="text-sm font-Jost text-[#767676] cursor-pointer"/></div></div></div><div className="flex flex-col justify-between items-end"><Button btnText={<IoMdClose size={20}/>} onClick={() => removeFromCart(item.id,item.size,item.color)} className="cursor-pointer"/><h4 className="text-[18px] font-Jost text-[#222222]">{money(item.price*item.quantity)}</h4></div></div></div>) : <p className="py-6 text-sm font-Jost text-[#767676]">Your cart is empty.</p>}</div>
-                          {/* Footer / Subtotal */}
-                          <div className="mt-4 flex flex-col gap-y-5">
-                            <div className="flex justify-between">
-                              <h4 className="text-sm font-Jost font-medium text-[#222222]">SUBTOTAL:</h4>
-                              <h4 className="text-sm font-Jost font-medium text-[#222222]">{money(subtotal)}</h4>
-                            </div>
-                            <div className="flex"><input value={couponCode} onChange={(event)=>setCouponCode(event.target.value)} placeholder="Coupon Code" className="w-full px-2 text-sm font-Jost"/><Button btnText="APPLY" onClick={()=>applyCoupon(couponCode)} className="text-xs font-Jost" /></div>
-                            <div className="flex gap-x-3 text-xs font-Jost">{['Free','Flat Rate','Local Pickup'].map((method)=><label key={method}><input type="radio" name="drawer-shipping-mobile" checked={shipping===method} onChange={()=>setShipping(method)}/>{method}</label>)}</div>
-                            <p className="text-sm font-Jost">TOTAL: {money(total)}</p>
-                            <Link to="/cart" onClick={() => setShowCart(false)}><Button btnText={'View Cart'} className={'uppercase text-sm font-Jost font-medium hover:text-[#222222] text-white bg-[#222222] hover:bg-[#E4E4E4] pt-[18px] pb-3 sm:pt-[22px] sm:pb-3.5'} /></Link>
-                            <Link to={'/shipping'} onClick={() => setShowCart(false)}><Button
-                              btnText={'Checkout'} 
-                              className={'uppercase text-sm font-Jost font-medium hover:text-[#222222] text-white bg-[#222222] hover:bg-[#E4E4E4] pt-[18px] pb-3 sm:pt-[22px] sm:pb-3.5'} /></Link>
-                          </div>
-                          
-                        </div>
-                      </>
-                    )}
                     </div>
                   </div>
                 </div>
@@ -846,6 +756,7 @@ const Header = () => {
           </Container>
         </div>
       </header>
+      <CartDrawer open={showCart} onClose={() => setShowCart(false)} />
     </>
   );
 };
