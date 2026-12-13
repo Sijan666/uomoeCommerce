@@ -1,583 +1,752 @@
-import React, { useEffect, useState } from "react";
-import { useParams } from 'react-router-dom';
-import { useShop } from '../../context/ShopContext';
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { FiGrid, FiList, FiSearch } from "react-icons/fi";
+import { IoClose, IoHeart, IoHeartOutline } from "react-icons/io5";
+import { Link, useSearchParams } from "react-router-dom";
+import Button from "../Button";
 import Container from "../Container";
 import Image from "../Image";
-// import shop1 from "../../assets/shop1.png";
-import shop2 from "../../assets/shop2.png";
-import {
-  MdKeyboardArrowLeft,
-  MdKeyboardArrowRight,
-  MdOutlineZoomOutMap,
-} from "react-icons/md";
-import { FaRegHeart, FaStar } from "react-icons/fa";
-import { IoShareSocialOutline } from "react-icons/io5";
-import Button from "../Button";
-import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation } from "swiper/modules";
-import "swiper/css";
-import "swiper/css/navigation";
-import { RxCross2 } from "react-icons/rx";
-import { useRef } from "react";
-import Loader from "../Loader";
-import ProductforTrendy from "../ProductforTrendy";
-import { fetchProductById } from "../../services/productApi";
+import ProductCard from "../ProductCard";
+import { useShop } from "../../context/ShopContext";
 
-const products = [
-  {
-    id: 1,
-    img: shop2,
-  },
-  {
-    id: 2,
-    img: shop2,
-  },
-  {
-    id: 3,
-    img: shop2,
-  },
-  {
-    id: 4,
-    img: shop2,
-  },
-];
+const sizeOptions = ["Standard", "S", "M", "L", "XL", "38", "39", "40", "41", "42", "43"];
+
+const normalize = (value) =>
+  String(value || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+const formatCategory = (category) =>
+  String(category || "")
+    .replaceAll("-", " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+const effectivePrice = (product) => Number(product.offerPrice ?? product.price) || 0;
+
+const matchesCategory = (product, categoryQuery) => {
+  const category = normalize(product.category);
+
+  if (!categoryQuery) return true;
+  if (categoryQuery === "womenswear") return category.startsWith("womens-");
+  if (categoryQuery === "menswear") return category.startsWith("mens-");
+  if (categoryQuery === "accessories") {
+    return ["womens-bags", "mens-watches", "womens-watches", "sunglasses"].includes(category);
+  }
+
+  return category === normalize(categoryQuery);
+};
+
+const matchesSearch = (product, query) => {
+  const normalizedQuery = query.trim().toLowerCase();
+  if (!normalizedQuery) return true;
+
+  return [product.title, product.brand, product.category, ...(product.tags || [])]
+    .filter(Boolean)
+    .some((value) => String(value).toLowerCase().includes(normalizedQuery));
+};
+
+const matchesSize = (product, size) => {
+  if (size === "All") return true;
+
+  const category = normalize(product.category);
+  const values = [...(product.sizes || []), ...(product.tags || [])].map((value) =>
+    normalize(value),
+  );
+  const requested = normalize(size);
+
+  if (values.includes(requested)) return true;
+  if (size === "Standard") {
+    return (
+      values.some((value) => value.includes("standard") || value.includes("one-size")) ||
+      /bags|watches|sunglasses|fragrances|beauty/.test(category)
+    );
+  }
+
+  if (["S", "M", "L", "XL"].includes(size)) {
+    return (
+      values.includes(requested) ||
+      /shirts|dresses|tops|sweatshirts|hoodies|jackets|trousers/.test(category)
+    );
+  }
+
+  return values.includes(requested) || /shoes|footwear/.test(category);
+};
+
+const FilterCards = ({
+  products,
+  categories,
+  brands,
+  selectedCategory,
+  onSelectCategory,
+  minCatalogPrice,
+  maxCatalogPrice,
+  maxPrice,
+  setMaxPrice,
+  selectedBrand,
+  setSelectedBrand,
+  selectedSize,
+  setSelectedSize,
+  totalCount,
+  filteredCount,
+  hasFilters,
+  resetAllFilters,
+}) => (
+  <div className="flex flex-col gap-4">
+    <section className="rounded-xl border border-[#EAEAEA] bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.02)] sm:p-5">
+      <h2 className="mb-3 text-[11px] font-bold uppercase tracking-[0.12em] text-[#171512]">
+        CATEGORIES
+      </h2>
+      <ul className="shop-filter-scrollbar max-h-[215px] space-y-0.5 overflow-y-auto pr-1">
+        <li>
+          <Button
+            btnText={
+              <>
+                <span>All Collections</span>
+                <span>{totalCount}</span>
+              </>
+            }
+            onClick={() => onSelectCategory("")}
+            aria-pressed={!selectedCategory}
+            className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-xs transition-colors duration-150 ${
+              !selectedCategory
+                ? "bg-[#FDF1F1] font-semibold text-[#C32929]"
+                : "text-[#3A3631] hover:bg-[#F7F5F2]"
+            }`}
+          />
+        </li>
+        {categories.map((category) => {
+          const count = products.filter(
+            (product) => normalize(product.category) === normalize(category),
+          ).length;
+          const active = normalize(selectedCategory) === normalize(category);
+
+          return (
+            <li key={category}>
+              <Button
+                btnText={
+                  <>
+                    <span className="truncate">{formatCategory(category)}</span>
+                    <span className="shrink-0">{count}</span>
+                  </>
+                }
+                onClick={() => onSelectCategory(active ? "" : category)}
+                aria-pressed={active}
+                className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-xs transition-colors duration-150 ${
+                  active
+                    ? "bg-[#FDF1F1] font-semibold text-[#C32929]"
+                    : "text-[#3A3631] hover:bg-[#F7F5F2]"
+                }`}
+              />
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+
+    <section className="rounded-xl border border-[#EAEAEA] bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.02)] sm:p-5">
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <h2 className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#171512]">
+          MAX PRICE
+        </h2>
+        <span className="rounded-md bg-[#FDF1F1] px-2.5 py-1 text-[11px] font-bold tabular-nums text-[#C32929]">
+          ${maxPrice.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+        </span>
+      </div>
+      <input
+        type="range"
+        min={minCatalogPrice}
+        max={maxCatalogPrice}
+        value={maxPrice}
+        onChange={(event) => setMaxPrice(Number(event.target.value))}
+        aria-label="Maximum price"
+        style={{
+          background: `linear-gradient(to right, #C32929 ${Math.min(100, (maxPrice / maxCatalogPrice) * 100)}%, #E5E7EB ${Math.min(100, (maxPrice / maxCatalogPrice) * 100)}%)`,
+        }}
+        className="shop-price-range h-1 w-full cursor-pointer appearance-none rounded-full"
+      />
+      <div className="mt-2.5 flex items-center justify-between text-[11px] tabular-nums text-[#756F66]">
+        <span>$0</span>
+        <span>${Math.round(maxCatalogPrice / 2).toLocaleString("en-US", { minimumFractionDigits: 2 })}</span>
+        <span>${maxCatalogPrice.toLocaleString("en-US", { minimumFractionDigits: 2 })}</span>
+      </div>
+    </section>
+
+    <section className="rounded-xl border border-[#EAEAEA] bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.02)] sm:p-5">
+      <h2 className="mb-3 text-[11px] font-bold uppercase tracking-[0.12em] text-[#171512]">
+        BRANDS
+      </h2>
+      <ul className="shop-filter-scrollbar max-h-[205px] space-y-0.5 overflow-y-auto pr-1">
+        <li>
+          <Button
+            btnText={
+              <>
+                <span>All Brands</span>
+                <span>{!selectedBrand ? "✓" : ""}</span>
+              </>
+            }
+            onClick={() => setSelectedBrand("")}
+            aria-pressed={!selectedBrand}
+            className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-xs transition-colors duration-150 ${
+              !selectedBrand
+                ? "bg-[#FDF1F1] font-semibold text-[#C32929]"
+                : "text-[#3A3631] hover:bg-[#F7F5F2]"
+            }`}
+          />
+        </li>
+        {brands.map((brand) => {
+          const active = selectedBrand === brand;
+          const count = products.filter((product) => product.brand === brand).length;
+
+          return (
+            <li key={brand}>
+              <Button
+                btnText={
+                  <>
+                    <span className="truncate">{brand}</span>
+                    <span className="shrink-0">{active ? "✓" : count}</span>
+                  </>
+                }
+                onClick={() => setSelectedBrand(active ? "" : brand)}
+                aria-pressed={active}
+                className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-xs transition-colors duration-150 ${
+                  active
+                    ? "bg-[#FDF1F1] font-semibold text-[#C32929]"
+                    : "text-[#3A3631] hover:bg-[#F7F5F2]"
+                }`}
+              />
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+
+    <section className="rounded-xl border border-[#EAEAEA] bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.02)] sm:p-5">
+      <h2 className="mb-3 text-[11px] font-bold uppercase tracking-[0.12em] text-[#171512]">
+        SIZES
+      </h2>
+      <div className="flex flex-wrap gap-2">
+        {["All", ...sizeOptions].map((size) => {
+          const active = selectedSize === size;
+
+          return (
+            <Button
+              key={size}
+              btnText={size}
+              onClick={() => setSelectedSize(size)}
+              aria-pressed={active}
+              className={`rounded-md border px-3 py-1.5 text-xs transition-colors duration-150 ${
+                active
+                  ? "border-[#C32929] bg-[#C32929] font-semibold text-white"
+                  : "min-w-[38px] border-[#E4E4E7] bg-white px-2.5 text-center text-[#3A3631] hover:border-[#171512]"
+              }`}
+            />
+          );
+        })}
+      </div>
+    </section>
+
+    {hasFilters && (
+      <Button
+        btnText="RESET ALL FILTERS"
+        onClick={resetAllFilters}
+        className="border-b border-[#C32929] pb-0.5 text-[10px] font-medium uppercase tracking-[0.16em] text-[#C32929]"
+      />
+    )}
+    <p className="sr-only" aria-live="polite">
+      {filteredCount} products match your filters.
+    </p>
+  </div>
+);
 
 const Shop = () => {
-  const { slug } = useParams();
-  const { products: catalogProducts, addToCart, toggleWishlist, wishlist } = useShop();
-  const [fallbackProduct, setFallbackProduct] = useState(null);
-  const [isLoadingProduct, setIsLoadingProduct] = useState(false);
-  const product = catalogProducts.find((item) =>
-    item.slug === slug || String(item.id) === slug,
-  ) || (slug ? fallbackProduct : catalogProducts[0]);
-  const gallery = product
-    ? product.images?.length
-      ? product.images
-      : [product.thumbnail].filter(Boolean)
-    : products.map((item) => item.img);
-  const [count, setCount] = useState(1);
-  const [selectedSize, setSelectedSize] = useState("");
-  const [selectedColor, setSelectedColor] = useState("");
+  const { products, categories: shopCategories, wishlist, addToCart, toggleWishlist } = useShop();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const gridRef = useRef(null);
+  const [maxPrice, setMaxPrice] = useState(null);
+  const [selectedBrand, setSelectedBrand] = useState("");
+  const [selectedSize, setSelectedSize] = useState("All");
+  const [sort, setSort] = useState("Default / Featured");
+  const [viewMode, setViewMode] = useState("grid");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [addedProductId, setAddedProductId] = useState(null);
+  const itemsPerPage = 12;
+  const categoryQuery = searchParams.get("category") || "";
+  const searchQuery = searchParams.get("search") || "";
+  const categories = shopCategories.length
+    ? shopCategories
+    : [...new Set(products.map((product) => product.category).filter(Boolean))];
+  const catalogPrices = products.map(effectivePrice).filter((price) => price >= 0);
+  const minCatalogPrice = Math.floor(Math.min(...catalogPrices, 0));
+  const computedMaxPrice = Math.ceil(Math.max(...catalogPrices, 100));
+  const maxCatalogPrice = Math.max(computedMaxPrice, minCatalogPrice + 1);
+  const activeMaxPrice = maxPrice == null ? maxCatalogPrice : maxPrice;
+  const brands = [...new Set(products.map((product) => product.brand).filter(Boolean))].sort(
+    (first, second) => first.localeCompare(second),
+  );
 
-  const [activeTab, setActiveTab] = useState("description");
+  const setCategoryQuery = (category) => {
+    const nextParams = new URLSearchParams(searchParams);
 
-  const handleIncrement = () => {
-    setCount(count + 1);
+    if (category) nextParams.set("category", normalize(category));
+    else nextParams.delete("category");
+
+    setSearchParams(nextParams);
   };
 
-  const handleDecrement = () => {
-    if (count > 0) {
-      setCount(count - 1);
-    }
+  const setSearchQuery = (value) => {
+    const nextParams = new URLSearchParams(searchParams);
+    const normalizedQuery = value.trim();
+
+    if (normalizedQuery) nextParams.set("search", normalizedQuery);
+    else nextParams.delete("search");
+
+    setSearchParams(nextParams, { replace: true });
   };
 
-  // zoom
-  const [zoomImg, setZoomImg] = useState(null);
+  const filteredProducts = useMemo(
+    () =>
+      products.filter(
+        (product) =>
+          matchesCategory(product, categoryQuery) &&
+          matchesSearch(product, searchQuery) &&
+          effectivePrice(product) <= activeMaxPrice &&
+          (!selectedBrand || product.brand === selectedBrand) &&
+          matchesSize(product, selectedSize),
+      ),
+    [products, categoryQuery, searchQuery, activeMaxPrice, selectedBrand, selectedSize],
+  );
 
-  //   thumbnail
-  const swiperRef = useRef(null);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const relatedProducts = catalogProducts
-    .filter((item) => item.id !== product?.id && item.category === product?.category)
-    .slice(0, 4);
+  const sortedProducts = useMemo(() => {
+    const sorted = [...filteredProducts];
 
-  useEffect(() => {
-    let active = true;
-    const idFromSlug = slug?.match(/-(\d+)$/)?.[1] || (slug && /^\d+$/.test(slug) ? slug : null);
-    if (!slug || product || !idFromSlug) {
-      setIsLoadingProduct(false);
-      return () => { active = false; };
+    if (sort === "Price: Low to High") {
+      sorted.sort((first, second) => effectivePrice(first) - effectivePrice(second));
+    } else if (sort === "Price: High to Low") {
+      sorted.sort((first, second) => effectivePrice(second) - effectivePrice(first));
+    } else if (sort === "Top Rated") {
+      sorted.sort((first, second) => Number(second.rating || 0) - Number(first.rating || 0));
+    } else if (sort === "Biggest Discount") {
+      sorted.sort(
+        (first, second) =>
+          Number(second.discountPercentage || 0) - Number(first.discountPercentage || 0),
+      );
+    } else {
+      sorted.sort((first, second) => Number(second.rating || 0) - Number(first.rating || 0));
     }
-    setIsLoadingProduct(true);
-    fetchProductById(idFromSlug)
-      .then((item) => { if (active) setFallbackProduct(item); })
-      .catch(() => { if (active) setFallbackProduct(null); })
-      .finally(() => { if (active) setIsLoadingProduct(false); });
-    return () => { active = false; };
-  }, [slug, product]);
+
+    return sorted;
+  }, [filteredProducts, sort]);
+
+  const totalPages = Math.max(1, Math.ceil(sortedProducts.length / itemsPerPage));
+  const page = Math.min(currentPage, totalPages);
+  const startItem = sortedProducts.length ? (page - 1) * itemsPerPage + 1 : 0;
+  const endItem = Math.min(page * itemsPerPage, sortedProducts.length);
+  const pageProducts = sortedProducts.slice(startItem - 1, endItem);
+  const hasFilters = Boolean(
+    categoryQuery ||
+      searchQuery ||
+      selectedBrand ||
+      selectedSize !== "All" ||
+      activeMaxPrice < maxCatalogPrice,
+  );
+
+  const resetAllFilters = () => {
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete("category");
+    nextParams.delete("search");
+    setSearchParams(nextParams);
+    setMaxPrice(null);
+    setSelectedBrand("");
+    setSelectedSize("All");
+    setCurrentPage(1);
+  };
+
+  const changePage = (nextPage) => {
+    setCurrentPage(nextPage);
+    gridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const addProduct = (product) => {
+    addToCart(product, { quantity: 1 });
+    setAddedProductId(product.id);
+    window.setTimeout(() => setAddedProductId(null), 1400);
+  };
 
   useEffect(() => {
-    setActiveIndex(0);
-    setSelectedSize(product?.sizes?.[0] || "");
-    setSelectedColor(product?.colors?.[0] || "");
-  }, [product?.id]);
+    setCurrentPage(1);
+  }, [categoryQuery, searchQuery, activeMaxPrice, selectedBrand, selectedSize, sort]);
 
-  if (isLoadingProduct) return <Loader />;
+  useEffect(() => {
+    if (!drawerOpen) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setDrawerOpen(false);
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [drawerOpen]);
+
+  const filterProps = {
+    products,
+    categories,
+    brands,
+    selectedCategory: categoryQuery,
+    onSelectCategory: setCategoryQuery,
+    minCatalogPrice,
+    maxCatalogPrice,
+    maxPrice: activeMaxPrice,
+    setMaxPrice,
+    selectedBrand,
+    setSelectedBrand,
+    selectedSize,
+    setSelectedSize,
+    totalCount: products.length,
+    filteredCount: filteredProducts.length,
+    hasFilters,
+    resetAllFilters,
+  };
 
   return (
-    <>
-      <section id="shop">
-        <div className="pt-12.5 pb-25">
-          <Container>
-            <div className="lg:flex gap-x-15">
-              {/* left side */}
-              <div className="left lg:w-[810px]">
-                <div className="lg:flex gap-x-2.5">
-                  {/* Thumbnail Images */}
-                  <div className=" flex flex-wrap gap-x-5 justify-center lg:justify-normal lg:flex-nowrap lg:flex-col mb-5 lg:mb-0 gap-y-2.5">
-                    {gallery.map((item, index) => (
-                      <div
-                        key={typeof item === 'string' ? item : item.id}
-                        onClick={() => swiperRef.current?.slideTo(index)}
-                        className={`cursor-pointer ${
-                          activeIndex === index
-                            ? ""
-                            : "border-transparent"
-                        }`}
-                      >
-                        <Image imgSrc={typeof item === "string" ? item : item.img} imgAlt={product?.title} className="w-[90px] h-[90px] object-cover" />
-                      </div>
-                    ))}
-                  </div>
+    <main className="min-h-screen min-w-0 bg-[#F8F9FA] py-6 sm:py-10">
+      <style>{`
+        .shop-price-range::-webkit-slider-thumb {
+          appearance: none;
+          width: 15px;
+          height: 15px;
+          border: 3px solid #ffffff;
+          border-radius: 9999px;
+          background: #c32929;
+          box-shadow: 0 0 0 1px #c32929;
+        }
+        .shop-price-range::-moz-range-thumb {
+          width: 11px;
+          height: 11px;
+          border: 3px solid #ffffff;
+          border-radius: 9999px;
+          background: #c32929;
+          box-shadow: 0 0 0 1px #c32929;
+        }
+        .shop-filter-scrollbar {
+          scrollbar-width: thin;
+          scrollbar-color: #d8d4ce transparent;
+        }
+        .shop-filter-scrollbar::-webkit-scrollbar {
+          width: 4px;
+        }
+        .shop-filter-scrollbar::-webkit-scrollbar-thumb {
+          border-radius: 9999px;
+          background: #d8d4ce;
+        }
+      `}</style>
+      <Container>
+        <p className="mb-4 text-[11px] uppercase tracking-[0.18em] text-[#756F66]">
+          HOME / SHOP
+        </p>
+      </Container>
 
-                  <div className="relative lg:w-[712px] lg:h-[700px]">
-                    <Swiper
-                      modules={[Navigation]}
-                      onSwiper={(swiper) => (swiperRef.current = swiper)}
-                      navigation={{
-                        nextEl: ".limited-next",
-                        prevEl: ".limited-prev",
-                      }}
-                      spaceBetween={16}
-                      slidesPerView={1}
-                      initialSlide={activeIndex}
-                      onSlideChange={(swiper) => setActiveIndex(swiper.activeIndex)}
+      <Container className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:gap-6">
+        <aside className="hidden self-start lg:col-span-3 lg:flex lg:flex-col lg:gap-4">
+          <FilterCards {...filterProps} />
+        </aside>
+
+        <section className="min-w-0 lg:col-span-9">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#EAEAEA] bg-white px-3.5 py-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] sm:px-4">
+            <div className="flex min-w-0 flex-wrap items-center gap-2.5 sm:gap-3">
+              <Button
+                btnText="FILTERS"
+                onClick={() => setDrawerOpen(true)}
+                aria-expanded={drawerOpen}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E7] bg-white px-3 py-1.5 text-xs font-medium text-[#171512] lg:hidden"
+              />
+              <div className="inline-flex items-center rounded-lg border border-[#E4E4E7] bg-white p-0.5">
+                <Button
+                  btnText={<FiGrid aria-hidden="true" className="h-4 w-4" />}
+                  onClick={() => setViewMode("grid")}
+                  aria-label="Grid view"
+                  aria-pressed={viewMode === "grid"}
+                  className={`flex items-center justify-center rounded-md p-1.5 ${
+                    viewMode === "grid" ? "bg-[#C32929] text-white" : "text-[#756F66]"
+                  }`}
+                />
+                <Button
+                  btnText={<FiList aria-hidden="true" className="h-4 w-4" />}
+                  onClick={() => setViewMode("list")}
+                  aria-label="List view"
+                  aria-pressed={viewMode === "list"}
+                  className={`flex items-center justify-center rounded-md p-1.5 ${
+                    viewMode === "list" ? "bg-[#C32929] text-white" : "text-[#756F66]"
+                  }`}
+                />
+              </div>
+              <p className="text-xs text-[#57524B]">
+                Showing {startItem}–{endItem} of {filteredProducts.length} products
+              </p>
+              <label className="flex min-w-0 w-full max-w-[190px] items-center gap-2 border-b border-[#DCD7CF] pb-1 focus-within:border-[#171512] sm:max-w-[220px]">
+                <FiSearch aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[#756F66]" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  placeholder="Search the archive"
+                  aria-label="Search products"
+                  className="w-full min-w-0 bg-transparent text-xs outline-none placeholder:text-[#9A948B]"
+                />
+              </label>
+            </div>
+
+            <label className="ml-auto flex items-center gap-2 sm:ml-0">
+              <span className="hidden text-xs text-[#756F66] sm:inline">Sort By:</span>
+              <select
+                value={sort}
+                onChange={(event) => setSort(event.target.value)}
+                className="max-w-[min(60vw,220px)] rounded-lg border border-[#E4E4E7] bg-white px-3 py-1.5 text-xs font-medium text-[#171512] outline-none focus:border-[#171512]"
+              >
+                {[
+                  "Default / Featured",
+                  "Price: Low to High",
+                  "Price: High to Low",
+                  "Top Rated",
+                  "Biggest Discount",
+                ].map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div ref={gridRef}>
+            {pageProducts.length === 0 ? (
+              <div className="rounded-2xl border border-[#E6E1D8] bg-white p-10 text-center">
+                <h2 className="text-lg font-medium text-[#171512]">No pieces found</h2>
+                <p className="mt-2 text-xs text-[#756F66]">
+                  Adjust the filters to explore the complete collection.
+                </p>
+                <Button
+                  btnText="CLEAR ALL FILTERS"
+                  onClick={resetAllFilters}
+                  className="mt-5 rounded-full bg-[#171512] px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white transition-colors duration-200 hover:bg-[#C32929]"
+                />
+              </div>
+            ) : viewMode === "grid" ? (
+              <div className="grid grid-cols-2 gap-3.5 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+                {pageProducts.map((product) => (
+                  <ProductCard key={product.id} product={product} className="h-full" />
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-3.5">
+                {pageProducts.map((product) => {
+                  const image = product.images?.[0] || product.thumbnail;
+                  const wishlisted = wishlist.includes(product.id);
+                  const originalPrice = Number(product.price) || 0;
+                  const discountPercentage = Number(product.discountPercentage) || 0;
+                  const price = Number(
+                    product.offerPrice ??
+                      (discountPercentage
+                        ? originalPrice * (1 - discountPercentage / 100)
+                        : originalPrice),
+                  );
+                  const hasSavings = price < originalPrice;
+
+                  return (
+                    <article
+                      key={product.id}
+                      className="flex min-w-0 flex-col items-stretch gap-4 rounded-2xl border border-[#EAEAEA] bg-white p-4 sm:flex-row sm:items-center sm:gap-6 sm:p-5"
                     >
-                      {gallery.map((item, index) => (
-                        <SwiperSlide key={typeof item === 'string' ? item : item.id}>
-                          <div className="relative w-full h-full">
-                            <Image
-                              imgSrc={typeof item === "string" ? item : item.img}
-                              imgAlt={product?.title}
-                              className={"w-full h-full"}
-                            />
-
-                            {/* Zoom Icon */}
-                            <button
-                              onClick={() => setZoomImg(typeof item === "string" ? item : item.img)}
-                              className="absolute bottom-7.5 right-7.5 bg-white w-10 h-10 rounded-full flex items-center justify-center shadow-md"
-                            >
-                              <MdOutlineZoomOutMap size={18} />
-                            </button>
-                          </div>
-                        </SwiperSlide>
-                      ))}
-                    </Swiper>
-                    {zoomImg && (
-                      <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-999">
-                        {/* Close Button */}
-                        <button
-                          onClick={() => setZoomImg(null)}
-                          className="absolute top-6 right-6 text-white text-4xl"
+                      <div className="relative flex h-44 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F3F1ED] p-4 sm:h-40 sm:w-40 md:h-44 md:w-44">
+                        <Link
+                          to={`/product/${product.slug}`}
+                          aria-label={`View ${product.title}`}
+                          className="flex h-full w-full items-center justify-center"
                         >
-                          <RxCross2 />
-                        </button>
-
-                        {/* Zoomed Image */}
-                        <Image imgSrc={zoomImg} className="max-w-[90%] max-h-[90%] object-contain"/>
+                          {image && (
+                            <Image
+                              imgSrc={image}
+                              imgAlt={product.title}
+                              className="h-full w-full object-contain mix-blend-multiply"
+                              style={{ width: "100%" }}
+                            />
+                          )}
+                        </Link>
+                        {discountPercentage >= 5 && (
+                          <span className="absolute left-2.5 top-2.5 rounded-full bg-[#171512] px-2.5 py-0.5 text-[10px] font-medium text-white">
+                            −{Math.round(discountPercentage)}%
+                          </span>
+                        )}
                       </div>
-                    )}
 
-                    {/* Navigation Buttons (design unchanged) */}
-                    <button className="limited-prev absolute top-1/2 -translate-y-1/2 left-1 md:left-2 lg:left-[30px] z-10 cursor-pointer rounded-full bg-white h-[45px] w-[45px] shadow-md flex items-center justify-center">
-                      <IoIosArrowBack size={25} className="text-[#767676]" />
-                    </button>
+                      <div className="flex min-w-0 flex-1 flex-col justify-between">
+                        <div className="flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-[#756F66] sm:text-[11px]">
+                          <span>{formatCategory(product.category)}</span>
+                          <span aria-hidden="true">•</span>
+                          <span>{product.brand || "UOMO ARCHIVE"}</span>
+                          <span className="font-medium text-[#A67C3D]">
+                            ★ {Number(product.rating || 0).toFixed(1)}
+                          </span>
+                        </div>
+                        <Link
+                          to={`/product/${product.slug}`}
+                          className="mt-1.5 line-clamp-1 text-base font-medium text-[#171512] transition-colors duration-200 hover:text-[#C32929] sm:text-lg"
+                        >
+                          {product.title}
+                        </Link>
+                        <p className="mt-2 line-clamp-2 max-w-2xl text-xs leading-relaxed text-[#57524B] sm:text-[13px]">
+                          {product.description ||
+                            "Crafted with enduring natural materials and refined architectural proportions for everyday permanence."}
+                        </p>
+                        <div className="mt-3 flex flex-wrap items-center gap-2">
+                          {[product.availabilityStatus || "IN STOCK", "FREE EXPRESS DELIVERY", "14-DAY RETURNS"].map(
+                            (assurance) => (
+                              <span
+                                key={assurance}
+                                className="rounded-full border border-[#E6E1D8] bg-[#F7F5F2] px-2.5 py-0.5 text-[10px] uppercase tracking-[0.12em] text-[#57524B]"
+                              >
+                                {assurance}
+                              </span>
+                            ),
+                          )}
+                        </div>
+                      </div>
 
-                    <button className="limited-next absolute top-1/2 -translate-y-1/2 right-1 md:right-2 lg:right-[30px] z-10 cursor-pointer rounded-full bg-white h-[45px] w-[45px] shadow-md flex items-center justify-center">
-                      <IoIosArrowForward size={25} className="text-[#767676]" />
-                    </button>
-                  </div>
-                </div>
+                      <div className="flex shrink-0 flex-col justify-between gap-3 border-t border-[#EAEAEA] pt-3 sm:w-52 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+                        <div>
+                          <div className="flex flex-wrap items-baseline gap-2">
+                            <p className="text-lg font-semibold text-[#171512] sm:text-xl">
+                              ${price.toFixed(2)}
+                            </p>
+                            {hasSavings && (
+                              <p className="text-xs text-[#9A948B] line-through">
+                                ${originalPrice.toFixed(2)}
+                              </p>
+                            )}
+                          </div>
+                          {hasSavings && (
+                            <p className="mt-1 text-[11px] font-medium text-[#C32929]">
+                              Save ${(originalPrice - price).toFixed(2)}
+                            </p>
+                          )}
+                        </div>
+                        <div className="flex flex-col gap-2">
+                        <Button
+                          btnText={addedProductId === product.id ? "Added to cart" : "Add to cart"}
+                          onClick={() => addProduct(product)}
+                          className="flex w-full items-center justify-center gap-2 rounded-full border border-[#171512] bg-[#171512] py-2.5 text-[11px] font-medium text-white transition-colors duration-200 hover:bg-[#C32929]"
+                        />
+                        <div className="grid grid-cols-2 gap-2">
+                          <Button
+                            btnText={
+                              <span className="flex items-center justify-center gap-1.5">
+                                {wishlisted ? (
+                                  <IoHeart aria-hidden="true" className="h-3.5 w-3.5 text-[#9F1D2B]" />
+                                ) : (
+                                  <IoHeartOutline aria-hidden="true" className="h-3.5 w-3.5" />
+                                )}
+                                <span>{wishlisted ? "Saved" : "Wishlist"}</span>
+                              </span>
+                            }
+                            onClick={() => toggleWishlist(product.id)}
+                            aria-pressed={wishlisted}
+                            className="flex items-center justify-center rounded-full border border-[#DCD7CF] py-2 text-[11px] font-medium text-[#171512]"
+                          />
+                          <Link
+                            to={`/product/${product.slug}`}
+                            className="flex items-center justify-center rounded-full border border-[#DCD7CF] py-2 text-[11px] font-medium text-[#171512]"
+                          >
+                            Details
+                          </Link>
+                        </div>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
-              {/* right side */}
-              <div className="right mt-2 lg:mt-0 lg:w-[540px]">
-                <div className="flex justify-between mt-5 md:mt-0">
-                  <p className="text-[#222222] font-Jost font-medium text-[14px] ">
-                    HOME / THE SHOP
-                  </p>
-                  <div className="flex gap-x-7">
-                    <div className="flex gap-x-2 items-center cursor-pointer">
-                      <MdKeyboardArrowLeft />
-                      <p className="text-[#222222] font-Jost font-medium text-[14px]">
-                        PREV
-                      </p>
-                    </div>
-                    <div className="flex gap-x-2 items-center cursor-pointer">
-                      <p className="text-[#222222] font-Jost font-medium text-[14px]">
-                        NEXT
-                      </p>
-                      <MdKeyboardArrowRight />
-                    </div>
-                  </div>
-                </div>
-                <div className="mt-10">
-                  <h3 className="text-[26px] font-Jost text-[#222222]">
-                    {product?.title || 'Loading product...'}
-                  </h3>
-                  <h4 className="pt-[7px] text-[#222222] font-medium font-Jost text-[22px]">
-                    ${Number(product?.offerPrice || product?.price || 0).toFixed(2)}
-                  </h4>
-                  {product?.offerPrice && (
-                    <p className="pt-1 font-Jost text-sm text-[#767676] line-through">
-                      ${Number(product.price).toFixed(2)}
-                    </p>
-                  )}
-                  <p className="pt-2 font-Jost text-sm text-[#767676]">
-                    {product?.rating ? `${product.rating.toFixed(1)} / 5` : ""}
-                  </p>
-                  <p className="pt-[25px] font-Jost text-[14px] text-[#222222]">
-                    {product?.description}
-                  </p>
-                </div>
-                <div className="flex flex-col md:flex-row gap-y-5 items-center gap-x-5 mt-[35px]">
-                  <div className="flex items-center justify-between border-2 border-[#E4E4E4] gap-x-5 pt-5 pb-4 pr-[18px] pl-[21px]">
-                    <Button
-                      btnText="-"
-                      onClick={handleDecrement}
-                      className="text-[#767676] font-Jost text-base cursor-pointer"
-                    />
-                    <p className="text-[#767676] font-Jost text-base leading-6">
-                      {count}
-                    </p>
-                    <Button
-                      btnText="+"
-                      onClick={handleIncrement}
-                      className="text-[#767676] font-Jost text-base cursor-pointer"
-                    />
-                  </div>
-                  <div className="btn">
-                    <Button
-                      onClick={() => product && addToCart(product, { size: selectedSize, color: selectedColor, quantity: count })}
-                      btnText="Add to Cart"
-                      className="px-[95px] pt-[21px] pb-[15px] bg-[#222222] border-2 border-[#222222] cursor-pointer text-white text-[14px] font-Jost uppercase leading-6"
-                    />
-                  </div>
-                </div>
-                <div className="mt-6 flex flex-col gap-4 font-Jost text-sm text-[#222222]">
-                  <label className="flex items-center gap-3">
-                    Size
-                    <select value={selectedSize} onChange={(event) => setSelectedSize(event.target.value)} className="border border-[#E4E4E4] px-3 py-2">
-                      {(product?.sizes || []).map((size) => <option key={size} value={size}>{size}</option>)}
-                    </select>
-                  </label>
-                  <label className="flex items-center gap-3">
-                    Color
-                    <select value={selectedColor} onChange={(event) => setSelectedColor(event.target.value)} className="border border-[#E4E4E4] px-3 py-2">
-                      {(product?.colors || []).map((color) => <option key={color} value={color}>{color}</option>)}
-                    </select>
-                  </label>
-                </div>
-                <div className="mt-[35px] ">
-                  <div className="flex gap-x-[31px] items-center justify-center md:justify-normal">
-                    <Button btnText={<><FaRegHeart size={16} className={wishlist.includes(product?.id) ? 'text-[#D6001C]' : ''} /><h4 className="text-[#222222] font-Jost font-medium text-[13px]">ADD TO WISHLIST</h4></>} onClick={() => product && toggleWishlist(product.id)} className="gap-x-2 flex items-center beforeAfterBlack cursor-pointer" />
-                    <div className="gap-x-2 flex items-center beforeAfterBlack">
-                      <IoShareSocialOutline size={16} />
-                      <h4 className="text-[#222222] font-Jost font-medium text-[13px]">
-                        SHARE
-                      </h4>
-                    </div>
-                  </div>
-                </div>
-                <div className="mt-8">
-                  <p className="text-[13px] text-[#767676] font-Jost leading-6">
-                    SKU:{" "}
-                    <span className="text-[13px] text-[#222222] font-Jost">
-                      {product?.id ?? "N/A"}
-                    </span>
-                  </p>
-                  <p className="text-[13px] text-[#767676] font-Jost leading-6">
-                    Categories:{" "}
-                    <span className="text-[13px] text-[#222222] font-Jost">
-                      {product?.category}
-                    </span>
-                  </p>
-                  <p className="text-[13px] text-[#767676] font-Jost leading-6">
-                    Tags:{" "}
-                    <span className="text-[13px] text-[#222222] font-Jost">
-                      {product?.tags?.join(', ')}
-                    </span>
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {relatedProducts.length > 0 && (
-              <section className="mt-20">
-                <h2 className="text-center font-Jost text-[20px] md:text-[30px] text-[#222222] mb-8">
-                  RELATED PRODUCTS
-                </h2>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-7.5">
-                  {relatedProducts.map((relatedProduct) => (
-                    <ProductforTrendy
-                      key={relatedProduct.id}
-                      product={relatedProduct}
-                      productId={relatedProduct.id}
-                      productImg={relatedProduct.thumbnail}
-                      productType={relatedProduct.category}
-                      productTitle={relatedProduct.title}
-                      productPrice={relatedProduct.price}
-                      offerPrice={relatedProduct.offerPrice}
-                    />
-                  ))}
-                </div>
-              </section>
             )}
+          </div>
 
-            {/* Tabs Section */}
-            <div className="mt-25">
-              <div className="btn flex justify-center gap-x-5 md:gap-x-[70px]">
-                <button
-                  onClick={() => setActiveTab("description")}
-                  className={`font-Jost text-[12px] md:text-base font-medium duration-300 cursor-pointer beforeAfterallcolor ${activeTab === "description" ? "text-[#222222]" : "text-[#767676] hover:text-[#222222]"}`}
-                >
-                  DESCRIPTION
-                </button>
-                <button
-                  onClick={() => setActiveTab("additional")}
-                  className={`font-Jost text-[12px] md:text-base font-medium duration-300 cursor-pointer beforeAfterallcolor ${activeTab === "additional" ? "text-[#222222]" : "text-[#767676] hover:text-[#222222]"}`}
-                >
-                  ADDITIONAL INFORMATION
-                </button>
-                <button
-                  onClick={() => setActiveTab("reviews")}
-                  className={`font-Jost text-[12px] md:text-base font-medium duration-300 cursor-pointer beforeAfterallcolor ${activeTab === "reviews" ? "text-[#222222]" : "text-[#767676] hover:text-[#222222]"}`}
-                >
-                  REVIEWS (3)
-                </button>
-              </div>
+          <nav
+            aria-label="Product pages"
+            className="mt-8 flex flex-wrap items-center justify-center gap-2"
+          >
+            <Button
+              btnText="PREV"
+              onClick={() => changePage(Math.max(1, page - 1))}
+              disabled={page === 1}
+              className="rounded-md border border-[#E4DFD7] bg-white px-3 py-1.5 text-xs text-[#171512] transition-colors duration-150 hover:border-[#171512] disabled:cursor-not-allowed disabled:opacity-40"
+            />
+            {Array.from({ length: totalPages }, (_, index) => index + 1).map((pageNumber) => (
+              <Button
+                key={pageNumber}
+                btnText={pageNumber}
+                onClick={() => changePage(pageNumber)}
+                aria-current={page === pageNumber ? "page" : undefined}
+                className={`rounded-md border px-3 py-1.5 text-xs transition-colors duration-150 ${
+                  page === pageNumber
+                    ? "border-[#C32929] bg-[#C32929] text-white"
+                    : "border-[#E4DFD7] bg-white text-[#171512]"
+                }`}
+              />
+            ))}
+            <Button
+              btnText="NEXT"
+              onClick={() => changePage(Math.min(totalPages, page + 1))}
+              disabled={page === totalPages}
+              className="rounded-md border border-[#E4DFD7] bg-white px-3 py-1.5 text-xs text-[#171512] transition-colors duration-150 hover:border-[#171512] disabled:cursor-not-allowed disabled:opacity-40"
+            />
+          </nav>
+        </section>
+      </Container>
 
-              {/* desc  */}
-              {activeTab === "description" && (
-                <div className="lg:w-[930px] mx-auto">
-                  <div className="mt-12.5">
-                    <h4 className="text-[#222222] text-base font-Jost font-medium">
-                      Sed do eiusmod tempor incididunt ut labore
-                    </h4>
-                    <div className="pt-10">
-                      <p className="text-[14px] font-Jost text-[#222222] leading-7.5">
-                        Lorem ipsum dolor sit amet, consectetur adipisicing
-                        elit, sed do eiusmod tempor incididunt ut labore et
-                        dolore magna aliqua. Ut enim ad minim veniam, quis
-                        nostrud exercitation ullamco laboris nisi ut aliquip ex
-                        ea commodo consequat. Duis aute irure dolor in
-                        reprehenderit in voluptate velit esse cillum dolore eu
-                        fugiat nulla pariatur. Excepteur sint occaecat cupidatat
-                        non proident, sunt in culpa qui officia deserunt mollit
-                        anim id est laborum. Sed ut perspiciatis unde omnis iste
-                        natus error sit voluptatem accusantium doloremque
-                        laudantium, totam rem aperiam, eaque ipsa quae ab illo
-                        inventore veritatis et quasi architecto beatae vitae
-                        dicta sunt explicabo.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex flex-col md:flex-row items-start md:items-center gap-[30px] md:gap-[151px] mt-[39px]">
-                    <div>
-                      <h3 className="text-[15px] md:text-[16px] font-medium text-[#222222] font-Jost leading-[30px] mb-3">
-                        Why choose product?
-                      </h3>
-                      <ul className="list-disc list-inside text-[13px] md:text-[14px] text-[#222222] font-Jost leading-[30px]">
-                        <li>Creat by cotton fibric with soft and smooth</li>
-                        <li>
-                          Simple, Configurable (e.g. size, color, etc.), bundled
-                        </li>
-                        <li>Downloadable/Digital Products, Virtual Products</li>
-                      </ul>
-                    </div>
-                    <div>
-                      <h3 className="text-[15px] md:text-[16px] font-medium text-[#222222] font-Jost leading-[30px] mb-3">
-                        Sample Number List
-                      </h3>
-                      <ol className="list-decimal list-inside text-[13px] md:text-[14px] text-[#222222] font-Jost leading-[30px]">
-                        <li>Create Store-specific attrittbutes on the fly</li>
-                        <li>
-                          Simple, Configurable (e.g. size, color, etc.), bundled
-                        </li>
-                        <li>Downloadable/Digital Products, Virtual Products</li>
-                      </ol>
-                    </div>
-                  </div>
-                  <div className="mt-[37px]">
-                    <h3 className="text-[15px] md:text-[16px] font-medium text-[#222222] font-Jost leading-[30px]">
-                      Lining
-                    </h3>
-                    <p className="text-[13px] md:text-[14px] text-[#222222] font-Jost leading-[30px]">
-                      100% Polyester, Main: 100% Polyester.
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {/* additional */}
-              {activeTab === "additional" && (
-                <div className="md:w-[930px] mx-auto mt-20">
-                  <div className="flex">
-                    <ul className="flex flex-col gap-y-[31px]">
-                      <div className="flex items-center gap-x-[58px]">
-                        <li className="text-base font-Jost font-medium text-[#222222] w-[82px]">
-                          Weight
-                        </li>
-                        <li className="text-[14px] font-Jost text-[#222222]">
-                          1.25 kg
-                        </li>
-                      </div>
-                      <div className="flex items-center gap-x-[58px]">
-                        <li className="text-base font-Jost font-medium text-[#222222] w-[82px]">
-                          Dimensions
-                        </li>
-                        <li className="text-[14px] font-Jost text-[#222222]">
-                          90 x 60 x 90 cm
-                        </li>
-                      </div>
-                      <div className="flex items-center gap-x-[58px]">
-                        <li className="text-base font-Jost font-medium text-[#222222] w-[82px]">
-                          Size
-                        </li>
-                        <li className="text-[14px] font-Jost text-[#222222]">
-                          XS, S, M, L, XL
-                        </li>
-                      </div>
-                      <div className="flex items-center gap-x-[58px]">
-                        <li className="text-base font-Jost font-medium text-[#222222] w-[82px]">
-                          Color
-                        </li>
-                        <li className="text-[14px] font-Jost text-[#222222]">
-                          Black, Orange, White
-                        </li>
-                      </div>
-                      <div className="flex items-center gap-x-[58px]">
-                        <li className="text-base font-Jost font-medium text-[#222222] w-[82px]">
-                          Storage
-                        </li>
-                        <li className="text-[14px] font-Jost text-[#222222]">
-                          Relaxed fit shirt-style dress with a rugged
-                        </li>
-                      </div>
-                    </ul>
-                  </div>
-                </div>
-              )}
-
-              {/* reviews */}
-              {activeTab === "reviews" && (
-                <div className="md:w-[930px] mx-auto mt-20">
-                  <div>
-                    <h2 className="font-Jost font-medium text-[16px] md:text-[18px] text-[#222222] mt-[50px] mb-[26px]">
-                      Reviews
-                    </h2>
-                    {/* Review 1 */}
-                    <div className="flex gap-4 pb-[23px] border-b border-[#E4E4E4] mb-10">
-                      <div className="w-[50px] h-[50px] md:w-[60px] md:h-[60px] rounded-full bg-[#E4E4E4] shrink-0"></div>
-                      <div className="flex-1">
-                        <div className="flex justify-between items-start">
-                          <div>
-                            <p className="font-Jost text-[13px] md:text-[14px] text-[#222222]">
-                              Janice Miller
-                            </p>
-                            <p className="font-Jost text-[13px] md:text-[14px] text-[#767676]">
-                              April 06, 2020
-                            </p>
-                          </div>
-                          <div className="flex gap-1 text-[#EEBA36]">
-                            <FaStar /> <FaStar /> <FaStar /> <FaStar />{" "}
-                            <FaStar />
-                          </div>
-                        </div>
-                        <p className="font-Jost text-[13px] md:text-[14px] text-[#767676] leading-6 mt-5">
-                          Nam libero tempore, cum soluta nobis est eligendi
-                          optio cumque nihil impedit quo minus id quod maxime
-                          placeat facere possimus, omnis voluptas assumenda
-                          est...
-                        </p>
-                      </div>
-                    </div>
-                    {/* Review 2 */}
-                    <div className="flex gap-4">
-                      <div className="w-[50px] h-[50px] md:w-[60px] md:h-[60px] rounded-full bg-[#E4E4E4] shrink-0"></div>
-                      <div className="flex-1">
-                        <div className="flex justify-between items-start">
-                          <div>
-                            <p className="font-Jost font-medium text-[13px] md:text-[14px] text-[#222222]">
-                              Benjam Porter
-                            </p>
-                            <p className="font-Jost text-[13px] md:text-[14px] text-[#767676]">
-                              April 06, 2020
-                            </p>
-                          </div>
-                          <div className="flex gap-1 text-[#EEBA36]">
-                            <FaStar /> <FaStar /> <FaStar /> <FaStar />{" "}
-                            <FaStar />
-                          </div>
-                        </div>
-                        <p className="font-Jost text-[13px] md:text-[14px] text-[#767676] leading-6 mt-5">
-                          Nam libero tempore, cum soluta nobis est eligendi
-                          optio cumque nihil impedit quo minus id quod maxime
-                          placeat facere possimus, omnis voluptas assumenda
-                          est...
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                  {/* Review Form */}
-                  <div className="mt-[54px]">
-                    <h2 className="font-Jost font-medium text-[16px] md:text-[18px] text-[#222222] mb-1">
-                      Be the first to review "Message Cotton T-Shirt"
-                    </h2>
-                    <p className="font-Jost text-[13px] md:text-[14px] text-[#222222] mb-[30px]">
-                      Your email address will not be published. Required fields
-                      are marked *
-                    </p>
-
-                    <div className="flex items-center gap-[18px] mb-[26px]">
-                      <p className="font-Jost text-[13px] md:text-[14px] text-[#222222] leading-6">
-                        Your rating *
-                      </p>
-                      <div className="flex gap-1 text-[#EEBA36]">
-                        <FaStar /> <FaStar /> <FaStar /> <FaStar /> <FaStar />
-                      </div>
-                    </div>
-                    <textarea
-                      placeholder="Your Review"
-                      className="w-full border border-[#E4E4E4] p-4 font-Jost text-[13px] md:text-[14px] text-[#767676] h-[213px] resize-none outline-[#222222] mb-[30px]"
-                    />
-                    <div className="relative border border-[#E4E4E4] mb-[30px]">
-                      <span className="absolute -top-2.5 left-3 bg-white px-1 font-Jost text-[13px] md:text-[14px] text-[#222222] leading-6">
-                        Name *
-                      </span>
-                      <input
-                        type="text"
-                        placeholder="Your name"
-                        className="w-full p-4 font-Jost text-[13px] md:text-[14px] text-[#222222] outline-[#222222]"
-                      />
-                    </div>
-                    <input
-                      type="email"
-                      placeholder="Email address *"
-                      className="w-full border border-[#E4E4E4] p-4 font-Jost text-[13px] md:text-[14px] text-[#767676] outline-[#222222] mb-[27px]"
-                    />
-                    <div className="flex items-center gap-2 mb-[27px]">
-                      <input type="checkbox" id="save" className="w-4 h-4" />
-                      <label
-                        htmlFor="save"
-                        className="font-Jost text-[13px] md:text-[14px] text-[#767676]"
-                      >
-                        Save my name, email, and website in this browser for the
-                        next time I comment.
-                      </label>
-                    </div>
-                    <Button
-                      className="bg-[#222222] text-white font-Jost font-medium leading-6 text-[13px] md:text-[14px] pr-[77px] pl-[74px] pt-[22px] pb-3.5 uppercase"
-                      btnText="submit"
-                    />
-                  </div>
-                </div>
-              )}
+      <div
+        className={`fixed inset-0 z-50 flex justify-end lg:hidden ${
+          drawerOpen ? "visible" : "invisible pointer-events-none"
+        }`}
+        role="presentation"
+      >
+        <div
+          className={`absolute inset-0 bg-[#171512]/50 transition-opacity duration-300 ${
+            drawerOpen ? "opacity-100" : "opacity-0"
+          }`}
+          onClick={() => setDrawerOpen(false)}
+        />
+          <aside
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="mobile-filter-title"
+            className={`relative flex h-full w-full max-w-sm flex-col overflow-y-auto bg-[#F8F9FA] p-5 transition-transform duration-300 ${
+              drawerOpen ? "translate-x-0" : "translate-x-full"
+            }`}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="mb-5 flex items-center justify-between gap-4">
+              <h2
+                id="mobile-filter-title"
+                className="text-xs font-bold uppercase tracking-[0.16em] text-[#171512]"
+              >
+                FILTER ARCHIVE
+              </h2>
+              <Button
+                btnText={<IoClose aria-hidden="true" className="h-5 w-5" />}
+                onClick={() => setDrawerOpen(false)}
+                aria-label="Close filters"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E4DFD7] bg-white text-[#171512]"
+              />
             </div>
-          </Container>
-        </div>
-      </section>
-    </>
+            <FilterCards {...filterProps} />
+            <div className="sticky bottom-0 mt-auto bg-[#F7F5F2] pt-5">
+              <Button
+                btnText={`SHOW ${filteredProducts.length} PRODUCTS`}
+                onClick={() => setDrawerOpen(false)}
+                className="w-full rounded-full bg-[#171512] py-3 text-xs font-semibold uppercase tracking-[0.18em] text-white"
+              />
+            </div>
+          </aside>
+      </div>
+    </main>
   );
 };
 
