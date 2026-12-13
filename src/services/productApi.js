@@ -1,5 +1,5 @@
 const BASE_URL = "https://dummyjson.com/products";
-export const PRODUCT_CACHE_KEY = "uomo_products_cache";
+export const PRODUCT_CACHE_KEY = "uomo_products_cache_v2";
 
 const DEFAULT_COLORS = ["Black", "White", "Blue"];
 const DEFAULT_SIZES = ["S", "M", "L", "XL"];
@@ -43,7 +43,7 @@ async function fetchJson(url) {
 }
 
 export async function fetchProducts() {
-  const data = await fetchJson(`${BASE_URL}?limit=100`);
+  const data = await fetchJson(`${BASE_URL}?limit=0`);
   const products = (data.products || []).map(normalizeProduct);
   localStorage.setItem(PRODUCT_CACHE_KEY, JSON.stringify(products));
   return products;
