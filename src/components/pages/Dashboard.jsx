@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import Container from '../Container'
 import Button from '../Button'
 import { Link } from 'react-router-dom'
-import ProductforTrendy from '../ProductforTrendy'
+import ProductCard from '../ProductCard'
 import product from '../../assets/product.png'
 import { useShop } from '../../context/ShopContext'
 
@@ -207,7 +207,7 @@ const Dashboard = () => {
                             {activeTab === 'wishlist' &&(
                             <div className="wishlist lg:w-[1050px] mx-auto ">
                                 <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-7.5">
-                                    {wishlistProducts.map((item)=><div key={item.id} className=""><ProductforTrendy product={item} productId={item.id} className={''} productImg={item.thumbnail} productType={item.category} productTitle={item.title} productPrice={item.price} offerPrice={item.offerPrice}/><Button onClick={()=>moveWishlistToCart(item.id)} btnText="MOVE TO CART" className="mt-2 text-sm font-Jost"/></div>)}
+                                    {wishlistProducts.map((item)=><div key={item.id} className=""><ProductCard product={item} productId={item.id} className={''} productImg={item.thumbnail} productType={item.category} productTitle={item.title} productPrice={item.price} offerPrice={item.offerPrice}/><Button onClick={()=>moveWishlistToCart(item.id)} btnText="MOVE TO CART" className="mt-2 text-sm font-Jost"/></div>)}
                                 </div>
                             </div>
                             )}
