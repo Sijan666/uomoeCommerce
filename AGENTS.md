@@ -24,3 +24,13 @@
 
 5. **Prettier Code Formatting & Clean Readability:**
    - Always format all generated or edited JSX/JS files using standard **Prettier** formatting (2-space indentation, double quotes, semicolons, trailing commas, proper multi-line wrapping for callbacks/JSX, and max 100-char line width). Never compress multiple statements or nested callbacks onto a single line.
+
+6. **Responsive Support Down to 320px:**
+   - Every current and future component must support viewport widths down to **320px** with **zero horizontal overflow**. Add and verify narrow-screen responsive styles so content, controls, images, drawers, and overlays remain within the viewport without awkward wrapping or clipping.
+
+7. **Zero Hover Scale or Vertical Translate Anywhere:**
+   - Strictly forbid `hover:scale-*`, `group-hover:scale-*`, `hover:translate-y-*`, `hover:-translate-y-*`, and CSS `scale` or `translateY` transforms on any button, image, card, or link across the entire site. Use flat color, opacity, or underline transitions instead.
+   - Product cards must not swap or transform images or use hover overlay bars. A stationary action-icon overlay may fade in, and flat border/text color changes are allowed; never use scale or `translateY` transforms.
+
+8. **Editorial Motion:**
+   - `framer-motion` is installed for refined editorial animations, including `AnimatePresence`, `layoutId`, smooth opacity and horizontal transitions, and clip or mask reveals. All animation must continue to follow Rule #7.
