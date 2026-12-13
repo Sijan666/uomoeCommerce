@@ -114,10 +114,10 @@ const Banner = () => {
       onKeyDown={handleStageKeyDown}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="w-full overflow-hidden bg-[#F6F2EC] outline-none"
+      className="w-full overflow-hidden bg-[#F6F2EC] pb-12 outline-none sm:pb-16 lg:pb-20"
     >
       <Container>
-        <div className="grid min-w-0 grid-cols-1 gap-3 overflow-hidden py-5 sm:gap-4 sm:py-7 lg:grid-cols-12 lg:gap-8 lg:py-12 xl:gap-12 xl:py-16">
+        <div className="grid min-w-0 grid-cols-1 gap-3 overflow-hidden pt-5 sm:gap-4 sm:pt-7 lg:grid-cols-12 lg:gap-8 lg:pt-12 xl:gap-12 xl:pt-16">
           <aside className="order-2 min-w-0 lg:order-1 lg:col-span-3">
             <div className="mb-3 flex items-end justify-between sm:mb-4 lg:mb-7">
               <div className="relative">
@@ -129,10 +129,10 @@ const Banner = () => {
                     exit={{ opacity: 0, x: -10 }}
                     transition={{ duration: 0.55, ease: motionEase }}
                   >
-                    <p className="font-Jost text-[10px] font-medium uppercase tracking-[0.2em] text-[#8C756A]">
+                    <p className="font-sans text-[10px] font-medium uppercase tracking-[0.2em] text-[#8C756A]">
                       LOOK {String(currentIndex + 1).padStart(2, "0")}
                     </p>
-                    <h2 className="mt-1 font-Jost text-lg font-medium uppercase tracking-wide text-[#222222]">
+                    <h2 className="mt-1 font-sans text-lg font-medium uppercase tracking-wide text-[#222222]">
                       {activeLook?.title || "The Edit"}
                     </h2>
                   </motion.div>
@@ -141,7 +141,7 @@ const Banner = () => {
                   <span className="absolute -bottom-2 left-0 h-[2px] w-8 bg-[#C32929]" />
                 )}
               </div>
-              <span className="font-Jost text-[10px] tracking-[0.16em] text-[#786E69] lg:hidden">
+              <span className="font-sans text-[10px] tracking-[0.16em] text-[#786E69] lg:hidden">
                 {activeLook?.pieces.length || 0} PIECES
               </span>
             </div>
@@ -171,7 +171,7 @@ const Banner = () => {
                       className="flex min-w-0 items-center gap-2 bg-[#FAF8F6] p-2 lg:block lg:p-4"
                     >
                       <Link
-                        to={`/product/${item.slug || item.id}`}
+                        to={`/product/${item.slug}`}
                         className="block w-16 shrink-0 sm:w-20 lg:w-auto"
                         aria-label={`View ${item.title}`}
                       >
@@ -186,8 +186,8 @@ const Banner = () => {
                       <div className="min-w-0 flex-1 lg:mt-3 lg:flex-none">
                         <div className="flex min-w-0 items-start justify-between gap-1">
                           <Link
-                            to={`/product/${item.slug || item.id}`}
-                            className="truncate min-w-0 font-Jost text-[11px] leading-4 text-[#222222] hover:opacity-65 lg:line-clamp-2 lg:whitespace-normal lg:text-xs lg:leading-5"
+                            to={`/product/${item.slug}`}
+                            className="truncate min-w-0 font-sans text-[11px] leading-4 text-[#222222] hover:opacity-65 lg:line-clamp-2 lg:whitespace-normal lg:text-xs lg:leading-5"
                           >
                             {item.title}
                           </Link>
@@ -213,13 +213,13 @@ const Banner = () => {
                           />
                         </div>
                         <div className="mt-1 flex items-center justify-between gap-1 lg:gap-2">
-                          <span className="font-Jost text-[11px] text-[#6F625D] lg:text-xs">
+                          <span className="font-sans text-[11px] text-[#6F625D] lg:text-xs">
                             {money(item)}
                           </span>
                           <div className="flex items-center gap-1 lg:gap-2">
                             <Button
                               btnText={
-                                <span className="flex items-center gap-1 font-Jost text-[10px] font-medium uppercase tracking-[0.12em] text-[#222222]">
+                                <span className="flex items-center gap-1 font-sans text-[10px] font-medium uppercase tracking-[0.12em] text-[#222222]">
                                   <Plus size={13} strokeWidth={1.5} /> BAG
                                 </span>
                               }
@@ -228,8 +228,8 @@ const Banner = () => {
                               aria-label={`Add ${item.title} to bag`}
                             />
                             <Link
-                              to={`/product/${item.slug || item.id}`}
-                              className="hidden font-Jost text-[10px] uppercase tracking-[0.1em] text-[#6F625D] underline underline-offset-4 hover:text-[#222222] lg:inline"
+                              to={`/product/${item.slug}`}
+                              className="hidden font-sans text-[10px] uppercase tracking-[0.1em] text-[#6F625D] underline underline-offset-4 hover:text-[#222222] lg:inline"
                             >
                               View
                             </Link>
@@ -260,10 +260,10 @@ const Banner = () => {
                 }}
                 transition={{ duration: 0.75, ease: motionEase }}
               >
-                <p className="font-Jost text-[10px] font-medium uppercase tracking-[0.24em] text-[#927A6E]">
+                <p className="font-sans text-[10px] font-medium uppercase tracking-[0.24em] text-[#927A6E]">
                   AUTUMN / WINTER 2026
                 </p>
-                <h1 className="mt-1 font-Jost text-xl font-medium uppercase tracking-[0.06em] text-[#222222] sm:mt-2 sm:text-2xl lg:text-4xl">
+                <h1 className="mt-1 font-sans text-xl font-medium uppercase tracking-[0.06em] text-[#222222] sm:mt-2 sm:text-2xl lg:text-4xl">
                   Curated Collection
                 </h1>
               </motion.div>
@@ -273,7 +273,7 @@ const Banner = () => {
                   visible: { opacity: 1, x: 0, clipPath: "inset(0 0 0 0%)" },
                 }}
                 transition={{ duration: 0.75, ease: motionEase }}
-                className="line-clamp-1 max-w-md font-Jost text-xs leading-5 text-[#716761] sm:text-sm sm:leading-6 lg:line-clamp-none"
+                className="line-clamp-1 max-w-md font-sans text-xs leading-5 text-[#716761] sm:text-sm sm:leading-6 lg:line-clamp-none"
               >
                 A considered study in form, texture, and modern dressing.
                 Discover the pieces that define this season’s wardrobe.
@@ -308,10 +308,10 @@ const Banner = () => {
                         className="!h-[200px] !w-full max-w-[92%] object-contain drop-shadow-[0_28px_38px_rgba(34,34,34,0.14)] sm:!h-[250px] md:!h-[290px] lg:!h-[480px] xl:!h-[540px]"
                       />
                       <div className="absolute bottom-4 left-4 z-[2] max-w-[75%] sm:bottom-6 sm:left-6">
-                        <p className="font-Jost text-[10px] font-medium uppercase tracking-[0.18em] text-[#6F625D]">
+                        <p className="font-sans text-[10px] font-medium uppercase tracking-[0.18em] text-[#6F625D]">
                           {activeLook.category.replaceAll("-", " ")}
                         </p>
-                        <p className="mt-1 line-clamp-1 font-Jost text-sm font-medium uppercase tracking-wide text-[#222222] sm:text-base">
+                        <p className="mt-1 line-clamp-1 font-sans text-sm font-medium uppercase tracking-wide text-[#222222] sm:text-base">
                           {activeProduct?.title}
                         </p>
                       </div>
@@ -363,10 +363,10 @@ const Banner = () => {
                                   className={`shrink-0 object-contain ${imageSize}`}
                                 />
                                 <span className="min-w-0">
-                                  <span className="block font-Jost text-[9px] uppercase tracking-[0.14em] text-[#8B7970]">
+                                  <span className="block font-sans text-[9px] uppercase tracking-[0.14em] text-[#8B7970]">
                                     LOOK {String(distance + 1).padStart(2, "0")}
                                   </span>
-                                  <span className="mt-1 block line-clamp-2 font-Jost text-[10px] font-medium uppercase leading-4 text-[#514943] lg:text-xs">
+                                  <span className="mt-1 block line-clamp-2 font-sans text-[10px] font-medium uppercase leading-4 text-[#514943] lg:text-xs">
                                     {look.title}
                                   </span>
                                 </span>
@@ -387,7 +387,7 @@ const Banner = () => {
                     <Button
                       key={look.id}
                       btnText={
-                        <span className="font-Jost text-[10px] tracking-[0.14em]">
+                        <span className="font-sans text-[10px] tracking-[0.14em]">
                           {String(index + 1).padStart(2, "0")}
                         </span>
                       }
@@ -400,7 +400,7 @@ const Banner = () => {
                 </div>
               </div>
             ) : (
-              <div className="flex min-h-72 items-center justify-center font-Jost text-sm text-[#716761]">
+              <div className="flex min-h-72 items-center justify-center font-sans text-sm text-[#716761]">
                 Curating the latest collection…
               </div>
             )}
@@ -419,17 +419,17 @@ const Banner = () => {
                     transition={{ duration: 0.75, ease: motionEase }}
                   />
                 )}
-                <span className="font-Jost text-[10px] font-medium uppercase tracking-[0.16em] text-[#222222]">
+                <span className="font-sans text-[10px] font-medium uppercase tracking-[0.16em] text-[#222222]">
                   LOOK {String(currentIndex + 1).padStart(2, "0")}
                 </span>
-                <span className="font-Jost text-[10px] tracking-[0.12em] text-[#817670]">
+                <span className="font-sans text-[10px] tracking-[0.12em] text-[#817670]">
                   {String(currentIndex + 1).padStart(2, "0")} / {String(looks.length).padStart(2, "0")}
                 </span>
               </div>
               <div className="flex items-center gap-2 sm:gap-4">
                 <Button
                   btnText={
-                    <span className="flex items-center gap-1.5 font-Jost text-[9px] tracking-[0.14em] text-[#514943] sm:text-[10px]">
+                    <span className="flex items-center gap-1.5 font-sans text-[9px] tracking-[0.14em] text-[#514943] sm:text-[10px]">
                       <ArrowLeft size={15} strokeWidth={1.4} /> PREV
                     </span>
                   }
@@ -440,7 +440,7 @@ const Banner = () => {
                 />
                 <Button
                   btnText={
-                    <span className="flex items-center gap-1.5 font-Jost text-[9px] tracking-[0.14em] text-[#514943] sm:text-[10px]">
+                    <span className="flex items-center gap-1.5 font-sans text-[9px] tracking-[0.14em] text-[#514943] sm:text-[10px]">
                       NEXT <ArrowRight size={15} strokeWidth={1.4} />
                     </span>
                   }
@@ -451,8 +451,8 @@ const Banner = () => {
                 />
                 {activeProduct && (
                   <Link
-                    to={`/product/${activeProduct.slug || activeProduct.id}`}
-                    className="ml-1 min-h-10 border-b border-[#222222] py-3 font-Jost text-[9px] font-medium uppercase tracking-[0.14em] text-[#222222] hover:text-[#8B6254] sm:ml-3 sm:text-[10px]"
+                    to={`/product/${activeProduct.slug}`}
+                    className="ml-1 min-h-10 border-b border-[#222222] py-3 font-sans text-[9px] font-medium uppercase tracking-[0.14em] text-[#222222] hover:text-[#8B6254] sm:ml-3 sm:text-[10px]"
                   >
                     Explore Look
                   </Link>
