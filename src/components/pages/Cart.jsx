@@ -1,28 +1,211 @@
-import React, { useState } from 'react'
-import Container from '../Container'
-import Image from '../Image'
-import { RxCross2 } from 'react-icons/rx'
-import Button from '../Button'
-import { Link } from 'react-router-dom'
-import { useShop } from '../../context/ShopContext'
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import { FiArrowRight, FiHeart, FiMinus, FiPlus, FiTrash2 } from "react-icons/fi";
+import Button from "../Button";
+import Container from "../Container";
+import Image from "../Image";
+import { useShop } from "../../context/ShopContext";
+
+const getDeliveryOptions = (subtotal) => [
+  {
+    label: "Standard Atelier Delivery",
+    note: subtotal >= 150 ? "Complimentary" : "$10.00",
+  },
+  {
+    label: "Global Express Courier",
+    note: subtotal >= 250 ? "Complimentary" : "$15.00",
+  },
+  { label: "Private Same-Day Concierge", note: "$25.00" },
+];
+
+const money = (value) => `$${Number(value || 0).toFixed(2)}`;
+
+const Progress = ({ active }) => (
+  <div className="grid grid-cols-3 gap-2 sm:gap-4">
+    {[
+      "01. Shopping bag",
+      "02. Shipping & checkout",
+      "03. Order confirmation",
+    ].map((step, index) => (
+      <div
+        key={step}
+        className={`border-b-2 pb-2 text-[9px] font-medium uppercase leading-relaxed tracking-[0.12em] sm:text-[11px] sm:tracking-[0.16em] ${
+          index + 1 === active
+            ? "border-[#C32929] text-[#171512]"
+            : "border-[#E6E1D8] text-[#9A948B]"
+        }`}
+      >
+        {step}
+      </div>
+    ))}
+  </div>
+);
 
 const Cart = () => {
-    const { cart, changeQuantity, removeFromCart, applyCoupon, coupon, subtotal, discount, shipping, setShipping, shippingCost, total } = useShop();
-    const [code, setCode] = useState(coupon || '');
-    const [couponMessage, setCouponMessage] = useState('');
-    const money = (value) => `$${Number(value).toFixed(2)}`;
-    return <section id='cart'><div className="pt-[90px] pb-25"><Container>
-        <div className="heading mb-12"><h3 className='text-[35px] font-bold font-Jost text-[#222222]'>CART</h3></div>
-        <div className="flex flex-col lg:flex-row items-start gap-x-[304px] gap-y-10 lg:items-center pb-2.5 border-b border-[#E4E4E4]">
-            {[['01','SHOPPING BAG','Manage Your Items List'],['02','SHIPPING AND CHECKOUT','Checkout Your Items List'],['03','CONFIRMATION','Review And Submit Your Order']].map(([num,title,desc])=><div key={num} className="flex gap-x-2.5"><h4 className='text-[18px] text-[#222222] font-Jost font-medium'>{num}</h4><div><h4 className='text-[18px] text-[#222222] font-Jost font-medium'>{title}</h4><p className='text-[14px] font-Jost text-[#767676]'>{desc}</p></div></div>)}
-        </div>
-        <div className="flex flex-col lg:flex-row gap-y-7.5 justify-between gap-x-[58px] items-start mt-12.5">
-            <div className="left lg:w-[932px] w-full"><div className="hidden md:block"><div className="flex justify-between border-b pb-[9px] border-[#E4E4E4]"><h3 className='text-[14px] font-Jost font-medium text-[#222222]'>PRODUCT</h3><div className="flex gap-x-[91px] mr-[78px]"><h3 className='text-[14px] font-Jost font-medium text-[#222222]'>PRICE</h3><h3 className='text-[14px] font-Jost font-medium text-[#222222]'>QUANTITY</h3><h3 className='text-[14px] font-Jost font-medium text-[#222222]'>SUBTOTAL</h3></div></div></div>
-                {cart.length ? cart.map((item) => <div key={`${item.id}-${item.size}-${item.color}`} className="border-b pb-7.5 border-[#E4E4E4]"><div className="mt-7.5 flex flex-col md:flex-row gap-y-7.5 md:gap-x-50 lg:gap-x-[255px] items-center"><div className="flex flex-col md:flex-row gap-y-7.5 gap-x-7.5 items-center"><Image imgSrc={item.image} imgAlt={item.title} /><div><h3 className='text-base font-medium font-Jost text-[#222222]'>{item.title}</h3><p className='text-[14px] text-[#767676] font-Jost'>Color: {item.color} · Size: {item.size}</p></div></div><div className="flex flex-col md:flex-row gap-y-7.5 items-center"><h3 className='text-[14px] font-Jost font-medium text-[#222222] md:mr-[101px]'>{money(item.price)}</h3><div className="flex items-center justify-between border-2 border-[#E4E4E4] gap-x-6 pt-[15px] pb-3 pr-[15px] pl-[17px] md:mr-[58px]"><Button btnText="-" onClick={() => changeQuantity(item.id,-1,item.size,item.color)} className='text-[#767676] font-Jost text-base cursor-pointer' /><p className='text-[#767676] font-Jost text-base leading-6'>{item.quantity}</p><Button btnText="+" onClick={() => changeQuantity(item.id,1,item.size,item.color)} className='text-[#767676] font-Jost text-base cursor-pointer' /></div><h3 className='text-[14px] font-Jost font-medium text-[#222222] md:mr-[89px]'>{money(item.price * item.quantity)}</h3><Button btnText={<RxCross2 />} onClick={() => removeFromCart(item.id,item.size,item.color)} className='text-[#767676] font-Jost text-base cursor-pointer' /></div></div></div>) : <p className="py-10 font-Jost text-[#767676]">Your cart is empty.</p>}
-                <div className="mt-8 flex flex-col gap-y-5 md:flex-row justify-between"><div className="left relative"><input value={code} onChange={(event)=>setCode(event.target.value)} type="text" placeholder='Coupon Code' className='px-[21px] pt-5 pb-4 border-2 border-[#E4E4E4] w-full md:w-[370px] text-[#767676] font-Jost text-[14px] outline-none'/><Button btnText='APPLY COUPON' onClick={()=>setCouponMessage(applyCoupon(code) ? 'Coupon applied.' : 'Invalid coupon code.')} className='text-[14px] font-Jost font-medium text-[#222222] absolute right-4 top-5.5 cursor-pointer' /></div><Button btnText={'UPDATE CART'} className={'px-[55px] pt-[22px] pb-3.5 w-full md:w-auto text-[14px] font-Jost font-medium text-[#222222] bg-[#E4E4E4]'}/></div>{couponMessage && <p className="mt-2 font-Jost text-sm text-[#767676]">{couponMessage}</p>}
+  const {
+    cart,
+    changeQuantity,
+    removeFromCart,
+    applyCoupon,
+    coupon,
+    subtotal,
+    discount,
+    shipping,
+    setShipping,
+    shippingCost,
+    total,
+    wishlist,
+    toggleWishlist,
+  } = useShop();
+  const [code, setCode] = useState(coupon || "");
+  const [couponMessage, setCouponMessage] = useState("");
+  const shippingProgress = Math.min(100, (subtotal / 150) * 100);
+  const remainingForShipping = Math.max(0, 150 - subtotal);
+
+  const moveToWishlist = (item) => {
+    if (!wishlist.includes(item.id)) toggleWishlist(item.id);
+    removeFromCart(item.id, item.size, item.color);
+  };
+
+  const handleCoupon = (event) => {
+    event.preventDefault();
+    const success = applyCoupon(code);
+    setCouponMessage(success ? `${code.trim().toUpperCase()} applied to your order.` : "Enter UOMO15 or UOMO20 to apply a private offer.");
+  };
+
+  return (
+    <main className="min-w-0 overflow-x-clip bg-white text-[#171512]">
+      <header className="border-b border-[#E6E1D8] bg-[#F7F5F2] py-7 sm:py-10">
+        <Container>
+          <Progress active={1} />
+          <div className="mt-5 max-w-2xl">
+            <p className="text-xs text-[#756F66]">
+              {remainingForShipping > 0
+                ? `Add ${money(remainingForShipping)} more for complimentary express delivery.`
+                : "✓ Your order qualifies for complimentary global express delivery."}
+            </p>
+            <div
+              className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#E6E1D8]"
+              role="progressbar"
+              aria-label="Complimentary express delivery progress"
+              aria-valuemin={0}
+              aria-valuemax={150}
+              aria-valuenow={Math.min(subtotal, 150)}
+            >
+              <div className="h-full bg-[#171512]" style={{ width: `${shippingProgress}%` }} />
             </div>
-            <div className="right lg:w-[420px] w-full"><div className="pt-[38px] pb-[22px] pr-5 pl-5 md:pr-12.5 md:pl-[41px] border border-[#222222]"><h3 className='text-base font-Jost font-medium text-[#222222] pb-8'>CART TOTALS</h3><div className="flex justify-between items-center pb-[13px] border-b border-[#E4E4E4]"><h3 className='text-[14px] font-Jost font-medium text-[#222222]'>SUBTOTAL</h3><h3 className='text-[14px] font-Jost font-medium text-[#222222]'>{money(subtotal)}</h3></div><div className="flex justify-between md:gap-x-[134px] pb-5 pt-[15px] border-b border-[#E4E4E4]"><h3 className='text-[14px] font-Jost font-medium text-[#222222]'>SHIPPING</h3><div className="flex flex-col gap-y-3.5">{['Free','Flat Rate','Local Pickup'].map((method)=><label key={method} className="flex gap-x-[13px] items-center"><input type="radio" name="shipping" checked={shipping===method} onChange={()=>setShipping(method)} /><span className='text-[14px] font-Jost text-[#222222]'>{method}{method==='Flat Rate'?' ($49)':method==='Local Pickup'?' ($8)':''}</span></label>)}</div></div>{coupon && <div className="flex justify-between items-center pb-[13px] pt-3.5 border-b border-[#E4E4E4]"><span className="text-[14px] font-Jost">Discount ({coupon})</span><span>-{money(discount)}</span></div>}<div className="flex justify-between items-center pb-[13px] pt-3.5 border-b border-[#E4E4E4]"><h3 className='text-[14px] font-Jost font-medium text-[#222222]'>SHIPPING COST</h3><h3 className='text-[14px] font-Jost font-medium text-[#222222]'>{money(shippingCost)}</h3></div><div className="flex justify-between items-center pt-[15px]"><h3 className='text-[14px] font-Jost font-medium text-[#222222]'>TOTAL</h3><h3 className='text-[14px] font-Jost font-medium text-[#222222]'>{money(total)}</h3></div></div><div className="mt-5"><Link to={'/shipping'}><Button btnText={'PROCEED TO CHECKOUT'} className={'text-[14px] w-full font-Jost font-medium text-white bg-[#222222] px-15 md:pr-[118px] md:pl-[139px] pt-[21px] pb-[15px]'}/></Link></div></div>
-        </div>
-    </Container></div></section>
-}
-export default Cart
+          </div>
+        </Container>
+      </header>
+
+      <Container className="grid min-w-0 grid-cols-1 items-start gap-8 py-8 sm:py-10 lg:grid-cols-12">
+        <section className="min-w-0 lg:col-span-8">
+          <div className="mb-5 flex items-end justify-between gap-3">
+            <div>
+              <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#C32929]">Your selection</p>
+              <h1 className="mt-1 text-2xl font-medium tracking-tight sm:text-3xl">Shopping bag</h1>
+            </div>
+            <span className="text-xs text-[#756F66]">{cart.reduce((count, item) => count + item.quantity, 0)} pieces</span>
+          </div>
+
+          {cart.length ? (
+            <div className="divide-y divide-[#EAEAEA] overflow-hidden rounded-2xl border border-[#EAEAEA] bg-white">
+              {cart.map((item) => (
+                <article key={`${item.id}-${item.size}-${item.color}`} className="flex min-w-0 flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-5">
+                  <Link to={`/product/${item.slug}`} className="flex h-28 w-24 shrink-0 items-center justify-center rounded-xl bg-[#F3F1ED] p-3 sm:h-32 sm:w-28">
+                    {item.image && <Image imgSrc={item.image} imgAlt={item.title} className="h-full w-full object-contain mix-blend-multiply" style={{ width: "100%" }} />}
+                  </Link>
+                  <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 sm:min-h-28">
+                    <div className="flex min-w-0 items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <Link to={`/product/${item.slug}`} className="line-clamp-2 text-sm font-medium text-[#171512] hover:text-[#C32929]">
+                          {item.title}
+                        </Link>
+                        <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] uppercase tracking-[0.1em] text-[#756F66]">
+                          {item.size && <span className="rounded-full bg-[#F7F5F2] px-2.5 py-1">Size · {item.size}</span>}
+                          {item.color && <span className="rounded-full bg-[#F7F5F2] px-2.5 py-1">Finish · {item.color}</span>}
+                        </div>
+                      </div>
+                      <Button
+                        btnText={<FiTrash2 aria-hidden="true" className="h-4 w-4" />}
+                        aria-label={`Remove ${item.title} from bag`}
+                        onClick={() => removeFromCart(item.id, item.size, item.color)}
+                        className="shrink-0 p-1 text-[#756F66] transition-colors hover:text-[#C32929]"
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center rounded-full border border-[#DCD7CF] px-1.5">
+                        <Button btnText={<FiMinus aria-hidden="true" />} aria-label="Decrease quantity" onClick={() => changeQuantity(item.id, -1, item.size, item.color)} className="flex h-8 w-8 items-center justify-center text-[#57524B]" />
+                        <span className="w-6 text-center text-xs tabular-nums">{item.quantity}</span>
+                        <Button btnText={<FiPlus aria-hidden="true" />} aria-label="Increase quantity" onClick={() => changeQuantity(item.id, 1, item.size, item.color)} className="flex h-8 w-8 items-center justify-center text-[#57524B]" />
+                      </div>
+                      <p className="text-sm font-semibold">{money(item.price * item.quantity)}</p>
+                    </div>
+                    <Button
+                      btnText={<><FiHeart aria-hidden="true" /> Move to wishlist</>}
+                      onClick={() => moveToWishlist(item)}
+                      className="inline-flex items-center gap-1.5 self-start text-[10px] font-medium uppercase tracking-[0.13em] text-[#756F66] transition-colors hover:text-[#C32929]"
+                    />
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-[#E6E1D8] bg-[#FAF8F5] px-5 py-12 text-center sm:py-16">
+              <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#C32929]">A considered collection</p>
+              <h2 className="mt-2 text-xl font-medium">Your shopping bag is empty</h2>
+              <p className="mx-auto mt-2 max-w-sm text-xs leading-relaxed text-[#756F66]">Explore the archive and discover pieces selected for everyday permanence.</p>
+              <Link to="/shop" className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#171512] px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#C32929]">
+                Continue exploring <FiArrowRight aria-hidden="true" />
+              </Link>
+            </div>
+          )}
+        </section>
+
+        <aside className="min-w-0 space-y-5 rounded-2xl border border-[#E6E1D8] bg-[#FAF8F5] p-5 sm:p-6 lg:sticky lg:top-6 lg:col-span-4">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.16em]">Order summary</h2>
+            {coupon && (
+              <Button btnText="Remove offer" onClick={() => { applyCoupon(""); setCouponMessage(""); }} className="text-[10px] text-[#C32929] underline underline-offset-2" />
+            )}
+          </div>
+
+          <form onSubmit={handleCoupon} className="flex min-w-0 gap-2">
+            <input value={code} onChange={(event) => setCode(event.target.value)} aria-label="Promo code" placeholder="Promo code" className="min-w-0 flex-1 rounded-full border border-[#DCD7CF] bg-white px-3.5 py-2.5 text-xs outline-none focus:border-[#171512]" />
+            <Button type="submit" btnText="Apply" className="shrink-0 rounded-full border border-[#171512] px-4 py-2.5 text-[10px] font-semibold uppercase tracking-[0.12em]" />
+          </form>
+          {couponMessage && <p role="status" className={`text-[11px] ${coupon ? "text-[#756F66]" : "text-[#C32929]"}`}>{couponMessage}</p>}
+          {coupon && <p className="inline-flex rounded-full bg-white px-3 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-[#C32929]">{coupon} applied</p>}
+
+          <fieldset className="space-y-2 border-t border-[#E6E1D8] pt-4">
+            <legend className="mb-2 text-[10px] font-semibold uppercase tracking-[0.16em]">Delivery method</legend>
+            {getDeliveryOptions(subtotal).map((option) => (
+              <label key={option.label} className="flex min-w-0 cursor-pointer items-center gap-2.5 text-xs">
+                <input type="radio" name="delivery" checked={shipping === option.label} onChange={() => setShipping(option.label)} className="accent-[#171512]" />
+                <span className="min-w-0 flex-1">{option.label}</span>
+                <span className="shrink-0 text-[#756F66]">{option.note}</span>
+              </label>
+            ))}
+          </fieldset>
+
+          <div className="space-y-3 border-t border-[#E6E1D8] pt-4 text-xs">
+            <div className="flex justify-between gap-3"><span className="text-[#756F66]">Subtotal</span><span>{money(subtotal)}</span></div>
+            {coupon && <div className="flex justify-between gap-3 text-[#C32929]"><span>Promo savings · {coupon}</span><span>−{money(discount)}</span></div>}
+            <div className="flex justify-between gap-3"><span className="text-[#756F66]">Delivery</span><span>{shippingCost ? money(shippingCost) : "Complimentary"}</span></div>
+            <div className="flex justify-between gap-3 border-t border-[#E6E1D8] pt-3 text-sm font-semibold"><span>Estimated total</span><span>{money(total)}</span></div>
+          </div>
+
+          {cart.length > 0 ? (
+            <Link to="/checkout" className="flex w-full items-center justify-center rounded-full bg-[#171512] px-4 py-3.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#C32929]">
+              Proceed to checkout <FiArrowRight aria-hidden="true" className="ml-2" />
+            </Link>
+          ) : (
+            <Link to="/shop" className="flex w-full items-center justify-center rounded-full border border-[#171512] px-4 py-3.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#171512]">Continue shopping</Link>
+          )}
+        </aside>
+      </Container>
+    </main>
+  );
+};
+
+export default Cart;
