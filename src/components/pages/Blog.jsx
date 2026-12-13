@@ -1,187 +1,207 @@
-import React from 'react'
-import Container from '../Container'
-import Image from '../Image'
-import blogImg from '../../assets/blog/blog.png'
-import img01 from '../../assets/blog/img01.png'
-import img02 from '../../assets/blog/img02.png'
-import Button from '../Button'
-import { MdKeyboardArrowLeft, MdKeyboardArrowRight } from 'react-icons/md'
-import { FaStar } from 'react-icons/fa'
+import React, { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { FiArrowUpRight } from "react-icons/fi";
+import Button from "../Button";
+import Container from "../Container";
+import Image from "../Image";
+import leadImage from "../../assets/blog/blog.png";
+import atelierImage from "../../assets/blog/img01.png";
+import materialImage from "../../assets/blog/img02.png";
+import journalImage from "../../assets/bloglist.png";
+
+const atelierDetailImage =
+  "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=80";
+const materialDetailImage =
+  "https://images.unsplash.com/photo-1551232864-3f0890e580d9?auto=format&fit=crop&w=1200&q=80";
+const cuttingTableImage =
+  "https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=1200&q=80";
+const objectDetailImage =
+  "https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?auto=format&fit=crop&w=1200&q=80";
+const transitionalDetailImage =
+  "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=80";
+const eveningDetailImage =
+  "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&q=80";
+const transitionalCoverImage =
+  "https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=1200&q=80";
+const eveningCoverImage =
+  "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=80";
+
+export const editorialStories = [
+  {
+    slug: "architecture-of-the-modern-wardrobe",
+    category: "RUNWAY & ARCHIVE",
+    title: "Architecture of the Modern Wardrobe",
+    date: "12 September 2026",
+    readTime: "5 min read",
+    excerpt: "A study in restrained tailoring, tactile natural fibers, and silhouettes designed to outlast the season.",
+    coverImage: leadImage,
+    detailImage: atelierDetailImage,
+    paragraphs: [
+      "The most compelling wardrobes are not assembled in a single season. They take shape slowly, through pieces chosen for their line, their hand, and the way they become more personal with time.",
+      "At the atelier, proportion begins with movement. A shoulder is softened, a hem is balanced, and a familiar silhouette is given room to breathe. Natural fibers bring their own character: linen creases, wool holds a quiet structure, and leather deepens with use.",
+      "The result is a wardrobe with clarity. Each piece works on its own, yet belongs to a broader language of considered dressing.",
+    ],
+    quote: "A lasting wardrobe is built around the pieces you return to without thinking.",
+  },
+  {
+    slug: "the-language-of-natural-materials",
+    category: "MATERIALITY",
+    title: "The Language of Natural Materials",
+    date: "04 September 2026",
+    readTime: "4 min read",
+    excerpt: "From dry linen to supple calfskin, a closer look at the textures that lend a piece its character.",
+    coverImage: materialImage,
+    detailImage: materialDetailImage,
+    paragraphs: [
+      "Material is the first conversation a garment has with its wearer. Texture, weight, and temperature are noticed before a label or a detail.",
+      "We favor fibers that reveal their nature rather than conceal it. A linen surface catches the light differently throughout the day; a dense cotton softens at the seams; leather records the gestures of daily life.",
+      "These qualities ask for care and reward attention. They make an object feel less like a purchase and more like a companion.",
+    ],
+    quote: "The beauty of a material lives in the details that time makes visible.",
+  },
+  {
+    slug: "notes-from-the-cutting-table",
+    category: "ATELIER NOTES",
+    title: "Notes from the Cutting Table",
+    date: "28 August 2026",
+    readTime: "3 min read",
+    excerpt: "An atelier journal on quiet precision, careful pattern work, and the rhythm of making by hand.",
+    coverImage: atelierImage,
+    detailImage: cuttingTableImage,
+    paragraphs: [
+      "Before a piece enters the collection, it begins as a question of balance. The first pattern is rarely the final one; it is a way to understand where a form can become more assured.",
+      "In the studio, the work is measured in small decisions. A seam is moved by millimeters. A pocket is tested in motion. The cloth is turned, pressed, and considered from every side.",
+      "This process is not about ornament. It is about making every line feel inevitable.",
+    ],
+    quote: "Precision is most successful when it feels effortless.",
+  },
+  {
+    slug: "objects-made-to-be-kept",
+    category: "MATERIALITY",
+    title: "Objects Made to Be Kept",
+    date: "16 August 2026",
+    readTime: "4 min read",
+    excerpt: "Why useful objects deserve the same attention as the clothes we keep for years.",
+    coverImage: journalImage,
+    detailImage: objectDetailImage,
+    paragraphs: [
+      "The objects around us shape the pace of a day. A well-made bag, a reliable watch, or a familiar scent can become part of a personal routine.",
+      "Considered design starts by removing what is unnecessary. A thoughtful proportion, a dependable fastening, and a material that improves with use can be more expressive than decoration.",
+      "The pieces we keep longest are often the ones that make daily life feel more composed.",
+    ],
+    quote: "An object earns its place by becoming useful, then becoming familiar.",
+  },
+  {
+    slug: "a-study-in-transitional-dressing",
+    category: "RUNWAY & ARCHIVE",
+    title: "A Study in Transitional Dressing",
+    date: "02 August 2026",
+    readTime: "5 min read",
+    excerpt: "Layering for the in-between: light structure, open textures, and a measured palette.",
+    coverImage: transitionalCoverImage,
+    detailImage: transitionalDetailImage,
+    paragraphs: [
+      "Transitional dressing is an exercise in lightness. Pieces need enough structure to hold their shape and enough ease to work across changing temperatures.",
+      "We begin with a restrained palette, then bring depth through texture: a dry knit against a crisp shirt, a soft jacket over fluid trousers, a scarf that changes the scale of a familiar look.",
+      "A considered layer should make the wardrobe more adaptable, not more complicated.",
+    ],
+    quote: "The right layer gives a familiar piece a new point of view.",
+  },
+  {
+    slug: "the-atelier-in-evening-light",
+    category: "ATELIER NOTES",
+    title: "The Atelier in Evening Light",
+    date: "21 July 2026",
+    readTime: "3 min read",
+    excerpt: "A quiet portrait of the studio after hours, where final adjustments take their shape.",
+    coverImage: eveningCoverImage,
+    detailImage: eveningDetailImage,
+    paragraphs: [
+      "As the day settles, the atelier becomes quieter. The last fittings are reviewed, notes are gathered, and the work of the following morning begins to take shape.",
+      "This is when small details become clear. A sleeve falls differently under warm light; a shade shifts beside another material; a final adjustment changes the whole balance of a piece.",
+      "The archive holds traces of these decisions. Each edition carries a little of the process that made it.",
+    ],
+    quote: "Every finished piece carries the calm of a decision made carefully.",
+  },
+];
+
+const filters = ["ALL ESSAYS", "RUNWAY & ARCHIVE", "MATERIALITY", "ATELIER NOTES"];
 
 const Blog = () => {
+  const [activeFilter, setActiveFilter] = useState(filters[0]);
+  const leadStory = editorialStories[0];
+  const stories = useMemo(
+    () => editorialStories.slice(1).filter((story) => activeFilter === filters[0] || story.category === activeFilter),
+    [activeFilter],
+  );
+
   return (
-    <div>
+    <main className="min-w-0 overflow-x-clip bg-white text-[#171512]">
+      <header className="border-b border-[#E6E1D8] bg-[#F7F5F2] py-10 sm:py-14">
         <Container>
-            {/* top */}
-           <div className='ml-0 lg:ml-60 mt-[50px] md:mt-[70px] lg:mt-[90px] mb-[43px]'>
-             <h1 className='font-bold font-Jost text-[22px] md:text-[28px] lg:text-[35px] text-[#222222] uppercase'>5 Tips to Increase Your Online Sales</h1>
-             <div className='flex gap-[15px] md:gap-[25px] items-center mt-3 text-[12px] md:text-[14px] font-Jost text-[#767676] leading-6'>
-                <h3>BY ADMIN</h3>
-                <h3>APRIL 05, 2020</h3>
-                <h3>TRENDS</h3>
-             </div>
-           </div>
-           <Image imgSrc={blogImg}/>
-           <div className='ml-0 lg:ml-60 max-w-full lg:max-w-[930px] mt-10 mb-[43px] px-4 md:px-0'>
-            <p className='text-[13px] md:text-[14px] text-[#222222] font-Jost leading-[30px] mb-10 md:mb-[60px]'>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Amet sapien dignissim a elementum. Sociis metus, hendrerit mauris id in. Quis sit sit ultrices tincidunt euismod luctus diam. Turpis sodales orci etiam phasellus lacus id leo. Amet turpis nunc, nulla massa est viverra interdum. Praesent auctor nulla morbi non posuere mattis. Arcu eu id maecenas cras. Eget fames tincidunt leo, sed vitae, pretium interdum. Non massa, imperdiet nunc sit sapien. Tempor lectus ornare quis mi vel. Nibh euismod donec elit posuere lobortis consequat faucibus aliquam metus. Ornare consequat, vulputate sit maecenas mauris urna sed fringilla. Urna fermentum iaculis pharetra, maecenas dui nullam nullam rhoncus. Facilisis quis vulputate sem gravida lacus, justo placerat.</p>
-            <h2 className='text-[15px] md:text-[16px] font-medium text-[#222222] font-Jost leading-[30px]'>Sed do eiusmod tempor incididunt ut labore</h2>
-            <p className='text-[13px] md:text-[14px] text-[#222222] font-Jost leading-[30px] mt-10 mb-[30px]'>Saw wherein fruitful good days image them, midst, waters upon, saw. Seas lights seasons. Fourth hath rule Evening Creepeth own lesser years itself so seed fifth for grass evening fourth shall you're unto that. Had. Female replenish for yielding so saw all one to yielding grass you'll air sea it, open waters subdue, hath. Brought second Made. Be. Under male male, firmament, beast had light after fifth forth darkness thing hath sixth rule night multiply him life give they're great.</p>
-
-            <div className='flex flex-col md:flex-row items-start md:items-center gap-[30px] md:gap-[151px]'>
-                <div>
-                    <h2 className='text-[15px] md:text-[16px] font-medium text-[#222222] font-Jost leading-[30px] mb-3'>Why choose product?</h2>
-                    <ul className='list-disc list-inside text-[13px] md:text-[14px] text-[#222222] font-Jost leading-[30px]'>
-                        <li>Creat by cotton fibric with soft and smooth</li>
-                        <li>Simple, Configurable (e.g. size, color, etc.), bundled</li>
-                        <li>Downloadable/Digital Products, Virtual Products</li>
-                    </ul>
-                </div>
-
-                <div>
-                    <h2 className='text-[15px] md:text-[16px] font-medium text-[#222222] font-Jost leading-[30px] mb-3'>Sample Number List</h2>
-                    <ol className='list-decimal list-inside text-[13px] md:text-[14px] text-[#222222] font-Jost leading-[30px]'>
-                        <li>Create Store-specific attrittbutes on the fly</li>
-                        <li>Simple, Configurable (e.g. size, color, etc.), bundled</li>
-                        <li>Downloadable/Digital Products, Virtual Products</li>
-                    </ol>
-                </div>
-            </div>
-            <p className='text-[13px] md:text-[14px] text-[#222222] font-Jost leading-[30px] mt-[34px]'>She'd years darkness days. A night fifth winged sixth divide meat said third them forth signs of life earth signs over fruitful light after won't moving under. Thing yielding upon seed. Seasons said one kind great so bring greater fill darkness darkness two land of creepeth there second fruitful, waters. Make don't void years Gathering gathering divide fill.</p>
-        </div>
-        {/* Images */}
-    
-        <div className='flex gap-5 md:gap-[31px] items-center justify-center px-4 md:px-0 max-w-full overflow-hidden'>
-            <Image imgSrc={img01}/>
-            <Image imgSrc={img02}/>
-        </div>
-        {/* Bottom */}
-        <div className='ml-0 lg:ml-60 max-w-full lg:max-w-[930px] mt-[50px] mb-[110px] px-4 md:px-0'>
-            <p className='text-[13px] md:text-[14px] text-[#222222] font-Jost leading-[30px]'>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Amet sapien dignissim a elementum. Sociis metus, hendrerit mauris id in. Quis sit sit ultrices tincidunt euismod luctus diam. Turpis sodales orci etiam phasellus lacus id leo. Amet turpis nunc, nulla massa est viverra interdum. Praesent auctor nulla morbi non posuere mattis. Arcu eu id maecenas cras. Eget fames tincidunt leo, sed vitae, pretium interdum. Non massa, imperdiet nunc sit sapien. Tempor lectus ornare quis mi vel. Nibh euismod donec elit posuere lobortis consequat faucibus aliquam metus. Ornare consequat, vulputate sit maecenas mauris urna sed fringilla. Urna fermentum iaculis pharetra, maecenas dui nullam nullam rhoncus. Facilisis quis vulputate sem gravida lacus, justo placerat.</p>
-            <p className='text-[13px] md:text-[14px] text-[#222222] font-Jost leading-[30px] mt-[60px] mb-[50px]'>
-                She'd years darkness days. A night fifth winged sixth divide meat said third them forth signs of life earth signs over fruitful light after won't moving under. Thing yielding upon seed. Seasons said one kind great so bring greater fill darkness darkness two land of creepeth there second fruitful, waters. Make don't void years Gathering gathering divide fill.
-            </p>
-            {/* Share Buttons */}
-            <div className='flex flex-wrap gap-2.5 items-center justify-center'>
-                <Button className='bg-[#306199] text-[#ffffff] font-Jost text-[13px] md:text-[14px] py-3.5 px-5 md:px-[58px] hover:bg-[#333333]' btnText='Share On Facebook'/>
-                <Button className='bg-[#26C4F1] text-[#ffffff] font-Jost text-[13px] md:text-[14px] py-3.5 px-5 md:px-[58px] hover:bg-[#333333]' btnText='Share On Twitter'/>
-                <Button className='bg-[#E82B2D] text-[#ffffff] font-Jost text-[13px] md:text-[14px] py-3.5 px-5 md:px-[58px] hover:bg-[#333333]' btnText='Share On Pinterest'/>
-                <Button className='bg-[#222222] text-[#ffffff] font-Jost text-[13px] md:text-[14px] py-3.5 px-5 hover:bg-[#333333]' btnText='+'/>
-            </div>
-
-            {/* Post */}
-            <div className='flex justify-between border-t border-b border-[#E4E4E4] py-[30px] md:py-[45px] mt-[50px]'>
-                <div className='flex gap-2 cursor-pointer group'>
-                    <MdKeyboardArrowLeft size={20} className='text-[#767676]' />
-                    <div>
-                        <p className='text-[12px] md:text-[14px] text-[#767676] font-Jost font-medium uppercase mb-1'>Previous Post</p>
-                        <p className='text-[12px] md:text-[14px] text-[#222222] font-Jost group-hover:text-[#FF6F61] transition-colors'>Given Set was without from god divide rule Hath</p>
-                    </div>
-                </div>
-
-                <div className='flex gap-2 cursor-pointer group text-right'>
-                    <div>
-                        <p className='text-[12px] md:text-[14px] text-[#767676] font-Jost font-medium uppercase mb-1'>Next Post</p>
-                        <p className='text-[12px] md:text-[14px] text-[#222222] font-Jost group-hover:text-[#FF6F61] transition-colors'>Tree earth fowl given moveth deep lesser After</p>
-                    </div>
-                    <MdKeyboardArrowRight size={20} className='text-[#767676]' />
-                </div>
-            </div>
-
-            {/* Reviews */}
+          <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#756F66]">The UOMO Journal • Essays on craft, silhouette & culture</p>
+          <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
             <div>
-                <h2 className='font-Jost font-medium text-[16px] md:text-[18px] text-[#222222] mt-[50px] mb-[26px]'>Reviews</h2>
-
-                {/* Review 1 */}
-                <div className='flex gap-4 pb-[23px] border-b border-[#E4E4E4] mb-10'>
-                    <div className='w-[50px] h-[50px] md:w-[60px] md:h-[60px] rounded-full bg-[#E4E4E4] shrink-0'></div>
-                    <div className='flex-1'>
-                        <div className='flex justify-between items-start'>
-                            <div>
-                                <p className='font-Jost text-[13px] md:text-[14px] text-[#222222]'>Janice Miller</p>
-                                <p className='font-Jost text-[13px] md:text-[14px] text-[#767676]'>April 06, 2020</p>
-                            </div>
-                            <div className='flex gap-1 text-[#EEBA36]'>
-                                <FaStar />
-                                <FaStar />
-                                <FaStar />
-                                <FaStar />
-                                <FaStar />
-                            </div>
-                        </div>
-                        <p className='font-Jost text-[13px] md:text-[14px] text-[#767676] leading-6 mt-5'>Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod maxime placeat facere possimus, omnis voluptas assumenda est...</p>
-                    </div>
-                </div>
-
-                {/* Review 2 */}
-                <div className='flex gap-4'>
-                    <div className='w-[50px] h-[50px] md:w-[60px] md:h-[60px] rounded-full bg-[#E4E4E4] shrink-0'></div>
-                    <div className='flex-1'>
-                        <div className='flex justify-between items-start'>
-                            <div>
-                                <p className='font-Jost font-medium text-[13px] md:text-[14px] text-[#222222]'>Benjam Porter</p>
-                                <p className='font-Jost text-[13px] md:text-[14px] text-[#767676]'>April 06, 2020</p>
-                            </div>
-                            <div className='flex gap-1 text-[#EEBA36]'>
-                                <FaStar />
-                                <FaStar />
-                                <FaStar />
-                                <FaStar />
-                                <FaStar />
-                            </div>
-                        </div>
-                        <p className='font-Jost text-[13px] md:text-[14px] text-[#767676] leading-6 mt-5'>Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod maxime placeat facere possimus, omnis voluptas assumenda est...</p>
-                    </div>
-                </div>
+              <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[#C32929]">A considered point of view</p>
+              <h1 className="mt-1.5 text-3xl font-medium tracking-tight sm:text-4xl">The Journal</h1>
             </div>
-
-            {/* Review Form */}
-            <div className='mt-[54px]'>
-                <h2 className='font-Jost font-medium text-[16px] md:text-[18px] text-[#222222] mb-1'>Be the first to review "Message Cotton T-Shirt"</h2>
-                <p className='font-Jost text-[13px] md:text-[14px] text-[#222222] mb-[30px]'>Your email address will not be published. Required fields are marked *</p>
-
-                <div className='flex items-center gap-[18px] mb-[26px]'>
-                    <p className='font-Jost text-[13px] md:text-[14px] text-[#222222] leading-6'>Your rating *</p>
-                    <div className='flex gap-1 text-[#EEBA36]'>
-                        <FaStar />
-                        <FaStar />
-                        <FaStar />
-                        <FaStar />
-                        <FaStar />
-                    </div>
-                </div>
-
-                <textarea
-                    placeholder='Your Review'
-                    className='w-full border border-[#E4E4E4] p-4 font-Jost text-[13px] md:text-[14px] text-[#767676] h-[213px] resize-none outline-[#222222] mb-[30px]'
-                />
-
-                <div className='relative border border-[#E4E4E4] mb-[30px]'>
-                    <span className='absolute -top-2.5 left-3 bg-white px-1 font-Jost text-[13px] md:text-[14px] text-[#222222] leading-6'>Name *</span>
-                    <input
-                        type='text'
-                        placeholder='Your name'
-                        className='w-full p-4 font-Jost text-[13px] md:text-[14px] text-[#222222] outline-[#222222]'
-                    />
-                </div>
-
-                <input
-                    type='email'
-                    placeholder='Email address *'
-                    className='w-full border border-[#E4E4E4] p-4 font-Jost text-[13px] md:text-[14px] text-[#767676] outline-[#222222] mb-[27px]'
-                />
-
-                <div className='flex items-center gap-2 mb-[27px]'>
-                    <input type='checkbox' id='save' className='w-4 h-4' />
-                    <label htmlFor='save' className='font-Jost text-[13px] md:text-[14px] text-[#767676]'>Save my name, email, and website in this browser for the next time I comment.</label>
-                </div>
-
-                <Button className='bg-[#222222] text-white font-Jost font-medium leading-6 text-[13px] md:text-[14px] py-[18px] md:py-[22px] px-[50px] md:px-[74px] hover:bg-[#333333] transition-colors uppercase' btnText='submit'/>
-            </div>
-
-        </div>
+            <p className="max-w-sm text-xs leading-relaxed text-[#57524B]">Stories on the objects, ideas, and gestures that shape a lasting wardrobe.</p>
+          </div>
         </Container>
-    </div>
-  )
-}
+      </header>
 
-export default Blog
+      <Container className="py-8 sm:py-12">
+        <section className="grid min-w-0 grid-cols-1 overflow-hidden border border-[#E6E1D8] bg-[#F7F5F2] lg:grid-cols-12">
+          <Link to={`/blog/${leadStory.slug}`} className="relative flex aspect-[16/10] w-full items-end overflow-hidden rounded-2xl bg-[#EAE6DF] lg:col-span-7">
+            <Image imgSrc={leadStory.coverImage} imgAlt={leadStory.title} className="absolute inset-0 h-full w-full object-cover" style={{ width: "100%" }} />
+            <span className="absolute left-4 top-4 bg-white px-3 py-1 text-[9px] font-medium uppercase tracking-[0.16em] text-[#171512]">Featured essay</span>
+          </Link>
+          <div className="flex min-w-0 flex-col justify-between p-5 sm:p-8 lg:col-span-5 lg:p-10">
+            <div>
+              <div className="flex flex-wrap items-center gap-2 text-[9px] uppercase tracking-[0.18em] text-[#756F66]">
+                <span>{leadStory.category}</span><span>•</span><span>{leadStory.readTime}</span>
+              </div>
+              <h2 className="mt-4 text-2xl font-medium leading-tight tracking-tight sm:text-3xl">{leadStory.title}</h2>
+              <p className="mt-3 text-xs leading-relaxed text-[#57524B] sm:text-sm">{leadStory.excerpt}</p>
+            </div>
+            <Link to={`/blog/${leadStory.slug}`} className="mt-7 inline-flex items-center gap-2 self-start border-b border-[#171512] pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] transition-colors hover:border-[#C32929] hover:text-[#C32929]">
+              Read the essay <FiArrowUpRight aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+
+        <div className="mt-8 flex max-w-full gap-2 overflow-x-auto pb-1">
+          {filters.map((filter) => (
+            <Button key={filter} btnText={filter} aria-pressed={activeFilter === filter} onClick={() => setActiveFilter(filter)} className={`shrink-0 rounded-full border px-4 py-2 text-[9px] font-medium uppercase tracking-[0.13em] transition-colors duration-200 sm:text-[10px] ${activeFilter === filter ? "border-[#171512] bg-[#171512] text-white" : "border-[#E4DFD7] text-[#57524B] hover:border-[#171512] hover:text-[#171512]"}`} />
+          ))}
+        </div>
+
+        <div className="mt-5 grid min-w-0 grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {stories.map((story, index) => (
+            <article key={story.slug} className="min-w-0 border border-[#E6E1D8] bg-white">
+              <Link to={`/blog/${story.slug}`} className="relative block aspect-[4/3] overflow-hidden bg-[#F3F1ED]">
+                <Image imgSrc={story.coverImage} imgAlt={story.title} className="h-full w-full object-cover" style={{ width: "100%" }} />
+              </Link>
+              <div className="p-5">
+                <div className="flex items-center justify-between gap-2 text-[9px] uppercase tracking-[0.14em] text-[#756F66]">
+                  <span className="truncate">{story.category}</span><span className="shrink-0">{story.readTime}</span>
+                </div>
+                <h2 className="mt-2 line-clamp-2 text-lg font-medium leading-snug">
+                  <Link to={`/blog/${story.slug}`} className="transition-colors hover:text-[#C32929]">{story.title}</Link>
+                </h2>
+                <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-[#57524B]">{story.excerpt}</p>
+                <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#E8E4DD] pt-3">
+                  <span className="text-[9px] uppercase tracking-[0.12em] text-[#8A8A8A]">{story.date}</span>
+                  <Link to={`/blog/${story.slug}`} aria-label={`Read ${story.title}`} className="inline-flex shrink-0 items-center gap-1 border-b border-[#171512] pb-0.5 text-[9px] font-medium uppercase tracking-[0.12em] hover:border-[#C32929] hover:text-[#C32929]">Read story <FiArrowUpRight /></Link>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+        {!stories.length && <p className="py-12 text-center text-xs text-[#756F66]">No essays in this edition yet.</p>}
+      </Container>
+    </main>
+  );
+};
+
+export default Blog;
