@@ -13,7 +13,6 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLocation, useNavigate } from "react-router-dom";
 import { MdKeyboardArrowRight } from "react-icons/md";
-import { IoIosArrowDown } from "react-icons/io";
 import {
   Heart,
   Menu,
@@ -323,7 +322,7 @@ const Header = () => {
                             onClick={() => setShowLogin(false)}
                             className="fixed inset-0 bg-black/30 z-999"
                           />
-                          <div className="fixed top-0 right-0 h-full w-[420px] bg-white px-10 py-[33px] shadow-lg z-1000 overflow-y-auto animate-slideIn">
+                          <div className="fixed top-0 right-0 h-full w-full max-w-[420px] bg-white px-10 py-[33px] shadow-lg z-1000 overflow-y-auto animate-slideIn">
                             <div className="flex justify-between items-center mb-[31px]">
                               <h2 className="font-sans font-medium text-[16px] text-[#222222] uppercase">
                                 Login
@@ -412,215 +411,204 @@ const Header = () => {
               </div>
             </div>
             {/* small device header */}
-            <div className="fixed top-0 left-0 w-full z-99">
-              <div className="lg:hidden w-full relative bg-white p-4 max-[374px]:px-3 lg:p-0">
-                <div className="flex justify-between items-center gap-x-2 max-[374px]:gap-x-1">
-                  <div className="nav order-2 lg:order-none">
+            <div className="fixed top-0 left-0 w-full max-w-full z-99">
+              <div className="lg:hidden w-full max-w-full relative bg-white p-3 sm:p-4 lg:p-0">
+                <div className="flex min-w-0 justify-between items-center gap-x-3">
+                  {/* logo */}
+                  <div className="logo min-w-0 shrink-0">
+                    <Link to={"/"} aria-label="UOMO home">
+                      <Image
+                        imgSrc={logo}
+                        className="max-[374px]:!w-[88px]"
+                        imgAlt="UOMO"
+                      />
+                    </Link>
+                  </div>
+                  <div className="nav shrink-0">
                     <Button
-                      btnText={
-                        show ? (
-                          <X size={20} strokeWidth={1.75} />
-                        ) : (
-                          <Menu size={20} strokeWidth={1.75} />
-                        )
-                      }
+                      btnText={<Menu size={20} strokeWidth={1.75} />}
                       onClick={() => {
                         handleShow();
                         setActiveMenu("main");
                       }}
-                      className="border-0 bg-transparent p-0 leading-none lg:hidden"
+                      className="flex h-8 w-8 items-center justify-center border-0 bg-transparent p-0 leading-none lg:hidden"
                       aria-label={
                         show ? "Close navigation menu" : "Open navigation menu"
                       }
                       aria-expanded={show}
                     />
-                    {show && (
-                      <div
-                        onClick={() => setShow(false)}
-                        className="fixed inset-0 top-14 bg-black/30 z-40"
-                        aria-hidden="true"
-                      />
-                    )}
                     <nav
                       ref={mobileNavRef}
                       inert={!show}
                       aria-hidden={!show}
-                      className={`fixed top-14 left-0 w-full max-w-[320px] h-[calc(100dvh-3.5rem)] overflow-x-hidden overflow-y-auto z-50 py-5 bg-white transition-[opacity,visibility] duration-300 ease-in-out ${show ? "visible opacity-100 pointer-events-auto" : "invisible opacity-0 pointer-events-none"} px-3.5`}
+                      className={`fixed inset-0 z-[110] flex w-full max-w-full flex-col overflow-x-hidden overflow-y-auto bg-white px-4 py-4 transition-[opacity,visibility] duration-300 ease-in-out sm:px-5 sm:py-5 ${show ? "visible opacity-100 pointer-events-auto" : "invisible opacity-0 pointer-events-none"}`}
                     >
-                      {/* Search Bar */}
-                      <form
-                        onSubmit={submitSearch}
-                        className="flex justify-between items-center relative mt-2"
-                      >
-                        <input
-                          type="text"
-                          placeholder="Search products..."
-                          value={searchQuery}
-                          onChange={(event) => setSearchQuery(event.target.value)}
-                          className="pt-2.5 pb-2 px-3.5 border border-[#E4E4E4] w-full mx-auto outline-none text-[14px]"
-                        />
+                      {/* drawer header */}
+                      <div className="flex items-center justify-between gap-3 border-b border-[#E4E4E4] pb-4">
+                        <Link
+                          to="/"
+                          onClick={() => setShow(false)}
+                          aria-label="UOMO home"
+                          className="min-w-0"
+                        >
+                          <Image
+                            imgSrc={logo}
+                            className="h-6 w-auto object-contain sm:h-7"
+                            imgAlt="UOMO"
+                          />
+                        </Link>
                         <Button
-                          type="submit"
-                          btnText={
-                            <Search
-                              size={20}
-                              strokeWidth={1.75}
-                              className="absolute top-3 right-4 text-[#222222]"
-                            />
-                          }
-                          className="border-0 bg-transparent p-0"
-                          aria-label="Search products"
+                          btnText={<X size={20} strokeWidth={1.75} />}
+                          onClick={() => {
+                            setShow(false);
+                            setActiveMenu("main");
+                          }}
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-[#222222] transition-colors duration-200 hover:bg-[#F7F5F2]"
+                          aria-label="Close navigation menu"
                         />
-                      </form>
-                      {searchResults.length > 0 && (
-                        <div className="grid grid-cols-2 gap-4 mt-4">
-                          {searchResults.map((product) => (
-                            <ProductCard key={product.id} product={product} productId={product.id} productImg={product.thumbnail} productType={product.category} productTitle={product.title} productPrice={product.price} offerPrice={product.offerPrice} />
-                          ))}
-                        </div>
-                      )}
-                      <div className="pb-[293px] border-b border-[#E4E4E4]">
-                        {/* main menu */}
-                        <ul className="flex flex-col gap-y-5 mt-4">
-                            <li className="font-sans font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer">
-                              <Link
-                                to="/"
-                                onClick={() => setShow(false)}
-                                className="flex w-full justify-between items-center"
-                              >
-                                HOME
-                              </Link>
-                            </li>
-                            <li className="font-sans font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer">
-                              <Link
-                                to="/shop"
-                                onClick={() => setShow(false)}
-                                className="flex w-full items-center"
-                              >
-                                SHOP
-                              </Link>
-                            </li>
-                            <li className="font-sans font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer">
-                              <Link to="/blog" onClick={() => setShow(false)} className="flex w-full justify-between items-center">
-                                JOURNAL
-                              </Link>
-                            </li>
-                            <li
-                              className="font-sans font-medium text-[14px] beforeAfterBlack flex justify-between items-center"
-                            >
-                              <Button
-                                btnText={
-                                  <>
-                                    PAGES
-                                    <MdKeyboardArrowRight
-                                      size={18}
-                                      className={
-                                        activeMenu === "pages"
-                                          ? "rotate-90 transition-transform"
-                                          : "transition-transform"
-                                      }
-                                    />
-                                  </>
-                                }
-                                onClick={() =>
-                                  setActiveMenu((current) =>
-                                    current === "pages" ? "main" : "pages",
-                                  )
-                                }
-                                className="flex w-full items-center justify-between border-0 bg-transparent p-0 text-left"
-                                aria-expanded={activeMenu === "pages"}
-                              />
-                            </li>
-                            <li className="font-sans font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer">
-                              <Link
-                                to="/contact"
-                                onClick={() => setShow(false)}
-                                className="flex w-full justify-between items-center"
-                              >
-                                CONTACT
-                              </Link>
-                            </li>
-                          </ul>
-                        {/* pages sub menu */}
-                        {activeMenu === "pages" && (
-                          <div className="mt-4">
-                            <ul className="flex flex-col gap-y-4">
-                              <li className="font-sans font-normal text-[14px] text-[#222222] cursor-pointer">
-                                <Link to="/about">About Us</Link>
-                              </li>
-                              <li className="font-sans font-normal text-[14px] text-[#222222] cursor-pointer">
-                                <Link to="/locator">Store Locator</Link>
-                              </li>
-                              <li className="font-sans font-normal text-[14px] text-[#222222] cursor-pointer">
-                                <Link to="/tracking">Order Tracking</Link>
-                              </li>
-                              <li className="font-sans font-normal text-[14px] text-[#222222] cursor-pointer">
-                                <Link to="/faq">FAQ &amp; Shipping</Link>
-                              </li>
-                              <li className="font-sans font-normal text-[14px] text-[#222222] cursor-pointer">
-                                <Link to="/terms">Terms &amp; Conditions</Link>
-                              </li>
-                            </ul>
-                          </div>
-                        )}
                       </div>
-                      {/* icons */}
-                      <div className=" mt-7.5">
+
+                      {/* quick actions */}
+                      <div className="mt-4 grid grid-cols-4 gap-2 rounded-xl border border-[#E4E4E4] bg-[#F7F5F2] p-2">
+                        <Button
+                          btnText={<Search size={19} strokeWidth={1.75} />}
+                          onClick={handleSearch}
+                          className="relative flex h-10 w-full items-center justify-center rounded-lg border-0 bg-transparent p-0 text-[#222222] transition-colors duration-200 hover:bg-white"
+                          aria-label="Open product search"
+                          aria-expanded={showSearch}
+                        />
                         <Link
                           to={user ? "/profile" : "/login"}
-                          className="text-sm font-sans font-bold text-[#222222] flex gap-x-[13px] items-center"
+                          onClick={() => setShow(false)}
+                          aria-label="Account"
+                          className="relative flex h-10 w-full items-center justify-center rounded-lg text-[#222222] transition-colors duration-200 hover:bg-white"
                         >
-                          <UserRound size={16} strokeWidth={1.75} /> MY ACCOUNT
+                          <UserRound size={19} strokeWidth={1.75} />
                         </Link>
-                      </div>
-                      <div className="mt-5 flex flex-col gap-y-4 border-b border-[#E4E4E4] pb-5">
                         <Link
                           to="/wishlist"
                           onClick={() => setShow(false)}
-                          className="flex items-center justify-between text-sm font-sans font-medium text-[#222222]"
+                          aria-label={`Wishlist, ${wishlistCount} items`}
+                          className="relative flex h-10 w-full items-center justify-center rounded-lg text-[#222222] transition-colors duration-200 hover:bg-white"
                         >
-                          WISHLIST
-                          <span className="rounded-full bg-[#B9A16B] px-2 py-0.5 text-[10px] text-white">
+                          <Heart size={19} strokeWidth={1.75} />
+                          <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#B9A16B] px-1 text-[9px] leading-none text-white">
                             {wishlistCount}
                           </span>
                         </Link>
                         <Button
                           btnText={
-                            <span className="flex w-full items-center justify-between text-sm font-sans font-medium text-[#222222]">
-                              SHOPPING CART
-                              <span className="rounded-full bg-[#B9A16B] px-2 py-0.5 text-[10px] text-white">
+                            <>
+                              <ShoppingBag size={19} strokeWidth={1.75} />
+                              <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#B9A16B] px-1 text-[9px] leading-none text-white">
                                 {cartCount}
                               </span>
-                            </span>
+                            </>
                           }
                           onClick={handleCart}
-                          className="w-full border-0 bg-transparent p-0 text-left"
-                          aria-label={`Open shopping cart, ${cartCount} items`}
+                          className="relative flex h-10 w-full items-center justify-center rounded-lg border-0 bg-transparent p-0 text-[#222222] transition-colors duration-200 hover:bg-white"
+                          aria-label={`Shopping cart, ${cartCount} items`}
+                          aria-expanded={showCart}
                         />
                       </div>
-                      <div className="mt-5 flex gap-x-[27px] items-center">
-                        <p className="text-sm font-sans text-[#767676]">
-                          Language
-                        </p>
-                        <div className="flex items-center gap-x-4 cursor-pointer">
-                          <h4 className="text-[13px] font-sans text-[#222222]">
-                            United Kingdom | English
-                          </h4>
-                          <IoIosArrowDown size={14} />
-                        </div>
-                      </div>
-                      <div className="mt-4 flex gap-x-[31px] items-center">
-                        <p className="text-sm font-sans text-[#767676]">
-                          Currency
-                        </p>
-                        <div className="flex items-center gap-x-4 cursor-pointer">
-                          <h4 className="text-[13px] font-sans text-[#222222]">
-                            $ USD
-                          </h4>
-                          <IoIosArrowDown size={14} />
-                        </div>
-                      </div>
-                      <div className="mt-8 flex items-center gap-x-8 text-[#222222]">
+
+                      {/* main menu */}
+                      <ul className="mt-5 flex flex-col gap-y-5 border-b border-[#E4E4E4] pb-5">
+                        <li className="font-sans font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer">
+                          <Link
+                            to="/"
+                            onClick={() => setShow(false)}
+                            className="flex w-full justify-between items-center"
+                          >
+                            HOME
+                          </Link>
+                        </li>
+                        <li className="font-sans font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer">
+                          <Link
+                            to="/shop"
+                            onClick={() => setShow(false)}
+                            className="flex w-full items-center"
+                          >
+                            SHOP
+                          </Link>
+                        </li>
+                        <li className="font-sans font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer">
+                          <Link
+                            to="/blog"
+                            onClick={() => setShow(false)}
+                            className="flex w-full justify-between items-center"
+                          >
+                            JOURNAL
+                          </Link>
+                        </li>
+                        <li className="font-sans font-medium text-[14px] beforeAfterBlack flex justify-between items-center">
+                          <Button
+                            btnText={
+                              <>
+                                PAGES
+                                <MdKeyboardArrowRight
+                                  size={18}
+                                  className={
+                                    activeMenu === "pages"
+                                      ? "rotate-90 transition-transform"
+                                      : "transition-transform"
+                                  }
+                                />
+                              </>
+                            }
+                            onClick={() =>
+                              setActiveMenu((current) =>
+                                current === "pages" ? "main" : "pages",
+                              )
+                            }
+                            className="flex w-full items-center justify-between border-0 bg-transparent p-0 text-left"
+                            aria-expanded={activeMenu === "pages"}
+                          />
+                        </li>
+                        {activeMenu === "pages" && (
+                          <li>
+                            <ul className="flex flex-col gap-y-4 border-l border-[#E4E4E4] pl-4">
+                              <li className="font-sans font-normal text-[14px] text-[#222222] cursor-pointer">
+                                <Link to="/about" onClick={() => setShow(false)}>
+                                  About Us
+                                </Link>
+                              </li>
+                              <li className="font-sans font-normal text-[14px] text-[#222222] cursor-pointer">
+                                <Link to="/locator" onClick={() => setShow(false)}>
+                                  Store Locator
+                                </Link>
+                              </li>
+                              <li className="font-sans font-normal text-[14px] text-[#222222] cursor-pointer">
+                                <Link to="/tracking" onClick={() => setShow(false)}>
+                                  Order Tracking
+                                </Link>
+                              </li>
+                              <li className="font-sans font-normal text-[14px] text-[#222222] cursor-pointer">
+                                <Link to="/faq" onClick={() => setShow(false)}>
+                                  FAQ &amp; Shipping
+                                </Link>
+                              </li>
+                              <li className="font-sans font-normal text-[14px] text-[#222222] cursor-pointer">
+                                <Link to="/terms" onClick={() => setShow(false)}>
+                                  Terms &amp; Conditions
+                                </Link>
+                              </li>
+                            </ul>
+                          </li>
+                        )}
+                        <li className="font-sans font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer">
+                          <Link
+                            to="/contact"
+                            onClick={() => setShow(false)}
+                            className="flex w-full justify-between items-center"
+                          >
+                            CONTACT
+                          </Link>
+                        </li>
+                      </ul>
+
+                      {/* social links */}
+                      <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-[#222222]">
                         <FaFacebookF size={15} className="cursor-pointer" />
                         <FaTwitter size={15} className="cursor-pointer" />
                         <FaInstagram size={15} className="cursor-pointer" />
@@ -629,129 +617,54 @@ const Header = () => {
                       </div>
                     </nav>
                   </div>
-                  {/* logo */}
-                  <div className="logo order-1 lg:order-none">
-                    <Link to={"/"}>
-                      <Image
-                        imgSrc={logo}
-                        className="max-[374px]:!w-[88px]"
-                        imgAlt="UOMO"
-                      />
-                    </Link>
-                  </div>
-                  <div className="flex items-center gap-x-5 max-[374px]:gap-x-2 lg:hidden">
-                    <div
-                      ref={mobileSearchRef}
-                      className="hidden"
-                    >
-                      <Button
-                        btnText={
-                          <Search
-                            size={20}
-                            strokeWidth={1.75}
-                            className="transition-opacity hover:opacity-60"
-                          />
-                        }
-                        onClick={handleSearch}
-                        className="hidden border-0 bg-transparent p-0 leading-none"
-                        aria-label="Open product search"
-                        aria-expanded={showSearch}
-                      />
-                      {showSearch && (
-                        <div className="fixed top-14 left-0 z-[1000] w-screen max-w-[320px] min-[321px]:max-w-full max-h-[calc(100dvh-3.5rem)] overflow-x-hidden overflow-y-auto bg-white border-y border-[#E4E4E4] px-4 py-5 shadow-md">
-                          <form onSubmit={submitSearch} className="flex items-center">
-                            <input
-                              autoFocus
-                              value={searchQuery}
-                              onChange={(event) =>
-                                setSearchQuery(event.target.value)
-                              }
-                              type="search"
-                              placeholder="SEARCH PRODUCTS"
-                              aria-label="Search products"
-                              className="min-w-0 w-full border-b border-[#767676] py-2 text-sm font-sans outline-none"
-                            />
-                            <Button
-                              type="submit"
-                              btnText={<Search size={20} strokeWidth={1.75} />}
-                              className="ml-3 border-0 bg-transparent p-0"
-                              aria-label="Submit search"
-                            />
-                            <Button
-                              btnText={<X size={20} strokeWidth={1.75} />}
-                              onClick={() => setShowSearch(false)}
-                              className="ml-3 border-0 bg-transparent p-0"
-                              aria-label="Close search"
-                            />
-                          </form>
-                          {searchResults.length > 0 && (
-                            <div className="grid grid-cols-2 gap-3 pt-4">
-                              {searchResults.map((product) => (
-                                <ProductCard
-                                  key={product.id}
-                                  product={product}
-                                  productId={product.id}
-                                  productImg={product.thumbnail}
-                                  productType={product.category}
-                                  productTitle={product.title}
-                                  productPrice={product.price}
-                                  offerPrice={product.offerPrice}
-                                />
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                    <Link
-                      to={user ? "/profile" : "/login"}
-                      aria-label="Account"
-                      className="hidden h-8 w-8 items-center justify-center leading-none"
-                    >
-                      <UserRound size={20} strokeWidth={1.75} className="transition-opacity hover:opacity-60" />
-                    </Link>
-                    <Link
-                      to="/wishlist"
-                      aria-label={`Wishlist, ${wishlistCount} items`}
-                      className="hidden relative h-8 w-8 items-center justify-center"
-                    >
-                      <Heart
-                        size={20}
-                        strokeWidth={1.75}
-                        className="cursor-pointer transition-opacity hover:opacity-60"
-                      />
-                      <span className="absolute -top-2 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#B9A16B] px-1 text-[9px] leading-none text-white">
-                        {wishlistCount}
-                      </span>
-                    </Link>
-                    {/* Cart Icon */}
-                    <div className="relative">
-                      <Button
-                        btnText={
-                          <>
-                            <ShoppingBag
-                              size={20}
-                              strokeWidth={1.75}
-                              className="cursor-pointer transition-opacity hover:opacity-60"
-                            />
-                            <span className="absolute -top-2 -right-2">
-                              <span className="h-4 min-w-4 flex justify-center items-center bg-[#B9A16B] rounded-full px-1">
-                                <span className="text-white font-medium font-sans text-[9px] leading-none">
-                                  {cartCount}
-                                </span>
-                              </span>
-                            </span>
-                          </>
-                        }
-                        onClick={handleCart}
-                        className="hidden relative h-8 w-8 items-center justify-center border-0 bg-transparent p-0"
-                        aria-label={`Shopping cart, ${cartCount} items`}
-                        aria-expanded={showCart}
-                      />
-                    </div>
-                  </div>
                 </div>
               </div>
+              {showSearch && (
+                <div
+                  ref={mobileSearchRef}
+                  className="lg:hidden fixed top-14 sm:top-16 left-0 z-[1000] w-full max-w-full max-h-[calc(100dvh-3.5rem)] sm:max-h-[calc(100dvh-4rem)] overflow-x-hidden overflow-y-auto bg-white border-y border-[#E4E4E4] px-4 py-5 shadow-md"
+                >
+                  <form onSubmit={submitSearch} className="flex items-center">
+                    <input
+                      autoFocus
+                      value={searchQuery}
+                      onChange={(event) => setSearchQuery(event.target.value)}
+                      type="search"
+                      placeholder="SEARCH PRODUCTS"
+                      aria-label="Search products"
+                      className="min-w-0 w-full border-b border-[#767676] py-2 text-sm font-sans outline-none"
+                    />
+                    <Button
+                      type="submit"
+                      btnText={<Search size={20} strokeWidth={1.75} />}
+                      className="ml-3 border-0 bg-transparent p-0"
+                      aria-label="Submit search"
+                    />
+                    <Button
+                      btnText={<X size={20} strokeWidth={1.75} />}
+                      onClick={() => setShowSearch(false)}
+                      className="ml-3 border-0 bg-transparent p-0"
+                      aria-label="Close search"
+                    />
+                  </form>
+                  {searchResults.length > 0 && (
+                    <div className="grid grid-cols-2 gap-3 pt-4">
+                      {searchResults.map((product) => (
+                        <ProductCard
+                          key={product.id}
+                          product={product}
+                          productId={product.id}
+                          productImg={product.thumbnail}
+                          productType={product.category}
+                          productTitle={product.title}
+                          productPrice={product.price}
+                          offerPrice={product.offerPrice}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </Container>
         </div>
