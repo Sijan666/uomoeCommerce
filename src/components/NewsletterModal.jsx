@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import Image from './Image';
-import modalImg from '../assets/modalImg.png'
 import Button from './Button';
 
 const NewsletterModal = () => {
@@ -25,8 +24,13 @@ const NewsletterModal = () => {
                 >
                 </Button>
                 {/* left side*/}
-                <div className="hidden w-[45%] shrink-0 bg-[#e8e8e8] items-center justify-center relative overflow-hidden md:flex lg:w-[450px]">
-                    <Image imgSrc={modalImg} className={'w-full'}/>
+                <div className="relative w-full lg:w-[450px] overflow-hidden">
+                    <Image
+                        imgSrc="https://images.unsplash.com/photo-1580303153022-9065e6c03f22?auto=format&fit=crop&w=1600&q=80"
+                        fallbackSrc="/assets/1.png"
+                        className="absolute inset-0 w-full h-full object-cover"
+                        alt="Luxury fashion editorial"
+                    />
                 </div>
                 {/* right side */}
                 <div className="flex w-full min-w-0 flex-col justify-center bg-white p-4 sm:p-6 md:flex-1 lg:w-[370px] lg:flex-none lg:p-4">
