@@ -79,7 +79,7 @@ function App() {
       <Suspense fallback={<Loader />}>
         {showMaintenance ? (
           <Maintenance />
-        ) : isAdmin ? (
+        ) : (
           <Routes>
             <Route path="/" element={<RootLayouts />}>
               <Route index element={<Home />} />
@@ -105,12 +105,10 @@ function App() {
               <Route path="/register" element={<Register />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/tracking" element={<Tracking />} />
-              <Route path="/dashboard" element={<Dashboard />} />
             </Route>
+            <Route path="/dashboard" element={isAdmin ? <Dashboard /> : <AccessRestricted />} />
             <Route path="*" element={<Error />} />
           </Routes>
-        ) : (
-          <AccessRestricted />
         )}
       </Suspense>
     </ReactLenis>
