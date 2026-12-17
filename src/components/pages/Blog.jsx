@@ -4,27 +4,23 @@ import { FiArrowUpRight } from "react-icons/fi";
 import Button from "../Button";
 import Container from "../Container";
 import Image from "../Image";
-import leadImage from "../../assets/blog/blog.png";
-import atelierImage from "../../assets/blog/img01.png";
-import materialImage from "../../assets/blog/img02.png";
-import journalImage from "../../assets/bloglist.png";
+import { useShop } from "../../context/ShopContext";
 
-const atelierDetailImage =
-  "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=80";
-const materialDetailImage =
-  "https://images.unsplash.com/photo-1551232864-3f0890e580d9?auto=format&fit=crop&w=1200&q=80";
-const cuttingTableImage =
-  "https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=1200&q=80";
-const objectDetailImage =
-  "https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?auto=format&fit=crop&w=1200&q=80";
-const transitionalDetailImage =
-  "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=80";
-const eveningDetailImage =
-  "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&q=80";
-const transitionalCoverImage =
-  "https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=1200&q=80";
-const eveningCoverImage =
-  "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=80";
+const unsplash = (id, width = 1400) =>
+  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${width}&q=80`;
+
+const leadImage = unsplash("1490481651871-ab68de25d43d", 1800);
+const atelierImage = unsplash("1525507119028-ed4c629a60a3", 1400);
+const materialImage = unsplash("1558769132-cb1aea458c5e", 1400);
+const journalImage = unsplash("1441986300917-64674bd600d8", 1400);
+const atelierDetailImage = unsplash("1445205170230-053b83016050", 1600);
+const materialDetailImage = unsplash("1551232864-3f0890e580d9", 1600);
+const cuttingTableImage = unsplash("1452860606245-08befc0ff44b", 1600);
+const objectDetailImage = unsplash("1485230895905-ec40ba36b9bc", 1600);
+const transitionalDetailImage = unsplash("1515886657613-9f3515b0c78f", 1600);
+const eveningDetailImage = unsplash("1539109136881-3be0616acf4b", 1600);
+const transitionalCoverImage = unsplash("1496747611176-843222e1e57c", 1400);
+const eveningCoverImage = unsplash("1529139574466-a303027c1d8b", 1400);
 
 export const editorialStories = [
   {
@@ -129,6 +125,15 @@ const filters = ["ALL ESSAYS", "RUNWAY & ARCHIVE", "MATERIALITY", "ATELIER NOTES
 
 const Blog = () => {
   const [activeFilter, setActiveFilter] = useState(filters[0]);
+  const { products } = useShop();
+  const productImages = useMemo(
+    () => products.flatMap((product) => [product.images?.[0], product.thumbnail]).filter(Boolean),
+    [products],
+  );
+  const storyFallback = (storyIndex, variant = 0) => {
+    if (!productImages.length) return undefined;
+    return productImages[(storyIndex * 2 + variant) % productImages.length];
+  };
   const leadStory = editorialStories[0];
   const stories = useMemo(
     () => editorialStories.slice(1).filter((story) => activeFilter === filters[0] || story.category === activeFilter),
@@ -153,7 +158,13 @@ const Blog = () => {
       <Container className="py-8 sm:py-12">
         <section className="grid min-w-0 grid-cols-1 overflow-hidden border border-[#E6E1D8] bg-[#F7F5F2] lg:grid-cols-12">
           <Link to={`/blog/${leadStory.slug}`} className="relative flex aspect-[16/10] w-full items-end overflow-hidden rounded-2xl bg-[#EAE6DF] lg:col-span-7">
-            <Image imgSrc={leadStory.coverImage} imgAlt={leadStory.title} className="absolute inset-0 h-full w-full object-cover" style={{ width: "100%" }} />
+            <Image
+              imgSrc={leadStory.coverImage}
+              fallbackSrc={storyFallback(0, 0)}
+              imgAlt={leadStory.title}
+              className="absolute inset-0 h-full w-full object-cover"
+              style={{ width: "100%" }}
+            />
             <span className="absolute left-4 top-4 bg-white px-3 py-1 text-[9px] font-medium uppercase tracking-[0.16em] text-[#171512]">Featured essay</span>
           </Link>
           <div className="flex min-w-0 flex-col justify-between p-5 sm:p-8 lg:col-span-5 lg:p-10">
@@ -170,7 +181,7 @@ const Blog = () => {
           </div>
         </section>
 
-        <div className="mt-8 flex max-w-full gap-2 overflow-x-auto pb-1">
+        <div className="mt-8 flex w-full max-w-full gap-2 overflow-x-auto pb-1">
           {filters.map((filter) => (
             <Button key={filter} btnText={filter} aria-pressed={activeFilter === filter} onClick={() => setActiveFilter(filter)} className={`shrink-0 rounded-full border px-4 py-2 text-[9px] font-medium uppercase tracking-[0.13em] transition-colors duration-200 sm:text-[10px] ${activeFilter === filter ? "border-[#171512] bg-[#171512] text-white" : "border-[#E4DFD7] text-[#57524B] hover:border-[#171512] hover:text-[#171512]"}`} />
           ))}
@@ -180,7 +191,13 @@ const Blog = () => {
           {stories.map((story, index) => (
             <article key={story.slug} className="min-w-0 border border-[#E6E1D8] bg-white">
               <Link to={`/blog/${story.slug}`} className="relative block aspect-[4/3] overflow-hidden bg-[#F3F1ED]">
-                <Image imgSrc={story.coverImage} imgAlt={story.title} className="h-full w-full object-cover" style={{ width: "100%" }} />
+                <Image
+                  imgSrc={story.coverImage}
+                  fallbackSrc={storyFallback(index + 1, 0)}
+                  imgAlt={story.title}
+                  className="h-full w-full object-cover"
+                  style={{ width: "100%" }}
+                />
               </Link>
               <div className="p-5">
                 <div className="flex items-center justify-between gap-2 text-[9px] uppercase tracking-[0.14em] text-[#756F66]">

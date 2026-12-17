@@ -15,6 +15,14 @@ const BlogPost = () => {
   const previous = editorialStories[(storyIndex - 1 + editorialStories.length) % editorialStories.length];
   const next = editorialStories[(storyIndex + 1) % editorialStories.length];
   const featuredPieces = products.slice(0, 3);
+  const productImages = products.flatMap((product) => [product.images?.[0], product.thumbnail]).filter(Boolean);
+  const safeStoryIndex = storyIndex >= 0 ? storyIndex : 0;
+  const coverFallback = productImages.length
+    ? productImages[(safeStoryIndex * 2) % productImages.length]
+    : undefined;
+  const detailFallback = productImages.length
+    ? productImages[(safeStoryIndex * 2 + 1) % productImages.length]
+    : undefined;
 
   if (!story) {
     return (
@@ -48,7 +56,12 @@ const BlogPost = () => {
           </header>
 
           <figure className="mt-8 aspect-[16/9] overflow-hidden rounded-2xl border border-[#E6E1D8] bg-[#F3F1ED]">
-            <Image imgSrc={story.coverImage} imgAlt={story.title} className="h-full w-full object-cover" />
+            <Image
+              imgSrc={story.coverImage}
+              fallbackSrc={coverFallback}
+              imgAlt={story.title}
+              className="h-full w-full object-cover"
+            />
           </figure>
 
           <div className="mx-auto mt-8 max-w-2xl space-y-5 text-sm leading-8 text-[#3A3631] sm:mt-10 sm:text-[15px]">
@@ -59,6 +72,7 @@ const BlogPost = () => {
                   <figure className="overflow-hidden rounded-xl bg-[#F3F1ED]">
                     <Image
                       imgSrc={story.detailImage}
+                      fallbackSrc={detailFallback}
                       imgAlt={`${story.title} atelier detail`}
                       className="aspect-[16/9] w-full object-cover"
                     />
