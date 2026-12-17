@@ -21,21 +21,22 @@ const getDeliveryOptions = (subtotal) => [
 const money = (value) => `$${Number(value || 0).toFixed(2)}`;
 
 const Progress = ({ active }) => (
-  <div className="grid grid-cols-3 gap-2 sm:gap-4">
+  <div className="grid min-w-0 grid-cols-3 gap-2 sm:gap-4">
     {[
-      "01. Shopping bag",
-      "02. Shipping & checkout",
-      "03. Order confirmation",
-    ].map((step, index) => (
+      ["01. Bag", "01. Shopping bag"],
+      ["02. Shipping", "02. Shipping & checkout"],
+      ["03. Confirm", "03. Order confirmation"],
+    ].map(([shortLabel, fullLabel], index) => (
       <div
-        key={step}
-        className={`border-b-2 pb-2 text-[9px] font-medium uppercase leading-relaxed tracking-[0.12em] sm:text-[11px] sm:tracking-[0.16em] ${
+        key={fullLabel}
+        className={`min-w-0 border-b-2 pb-2 text-[8px] font-medium uppercase leading-relaxed tracking-[0.08em] sm:text-[11px] sm:tracking-[0.16em] ${
           index + 1 === active
             ? "border-[#C32929] text-[#171512]"
             : "border-[#E6E1D8] text-[#9A948B]"
         }`}
       >
-        {step}
+        <span className="sm:hidden">{shortLabel}</span>
+        <span className="hidden sm:inline">{fullLabel}</span>
       </div>
     ))}
   </div>
@@ -100,7 +101,7 @@ const Cart = () => {
 
       <Container className="grid min-w-0 grid-cols-1 items-start gap-8 py-8 sm:py-10 lg:grid-cols-12">
         <section className="min-w-0 lg:col-span-8">
-          <div className="mb-5 flex items-end justify-between gap-3">
+          <div className="mb-5 flex min-w-0 flex-wrap items-end justify-between gap-3">
             <div>
               <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#C32929]">Your selection</p>
               <h1 className="mt-1 text-2xl font-medium tracking-tight sm:text-3xl">Shopping bag</h1>

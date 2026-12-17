@@ -101,8 +101,8 @@ const FilterCards = ({
           <Button
             btnText={
               <>
-                <span>All Collections</span>
-                <span>{totalCount}</span>
+                <span className="min-w-0 truncate">All Collections</span>
+                <span className="shrink-0">{totalCount}</span>
               </>
             }
             onClick={() => onSelectCategory("")}
@@ -180,8 +180,8 @@ const FilterCards = ({
           <Button
             btnText={
               <>
-                <span>All Brands</span>
-                <span>{!selectedBrand ? "✓" : ""}</span>
+                <span className="min-w-0 truncate">All Brands</span>
+                <span className="shrink-0">{!selectedBrand ? "✓" : ""}</span>
               </>
             }
             onClick={() => setSelectedBrand("")}
@@ -480,10 +480,10 @@ const Shop = () => {
                   }`}
                 />
               </div>
-              <p className="text-xs text-[#57524B]">
+              <p className="min-w-0 text-xs text-[#57524B]">
                 Showing {startItem}–{endItem} of {filteredProducts.length} products
               </p>
-              <label className="flex min-w-0 w-full max-w-[190px] items-center gap-2 border-b border-[#DCD7CF] pb-1 focus-within:border-[#171512] sm:max-w-[220px]">
+              <label className="flex min-w-0 w-full max-w-full items-center gap-2 border-b border-[#DCD7CF] pb-1 focus-within:border-[#171512] sm:w-auto sm:max-w-[220px]">
                 <FiSearch aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[#756F66]" />
                 <input
                   type="search"
@@ -496,12 +496,12 @@ const Shop = () => {
               </label>
             </div>
 
-            <label className="ml-auto flex items-center gap-2 sm:ml-0">
+            <label className="ml-auto flex min-w-0 items-center gap-2 sm:ml-0">
               <span className="hidden text-xs text-[#756F66] sm:inline">Sort By:</span>
               <select
                 value={sort}
                 onChange={(event) => setSort(event.target.value)}
-                className="max-w-[min(60vw,220px)] rounded-lg border border-[#E4E4E7] bg-white px-3 py-1.5 text-xs font-medium text-[#171512] outline-none focus:border-[#171512]"
+                className="w-full min-w-0 max-w-[min(60vw,220px)] rounded-lg border border-[#E4E4E7] bg-white px-3 py-1.5 text-xs font-medium text-[#171512] outline-none focus:border-[#171512]"
               >
                 {[
                   "Default / Featured",
@@ -717,7 +717,7 @@ const Shop = () => {
             role="dialog"
             aria-modal="true"
             aria-labelledby="mobile-filter-title"
-            className={`relative flex h-full w-full max-w-sm flex-col overflow-y-auto bg-[#F8F9FA] p-5 transition-transform duration-300 ${
+            className={`relative flex h-full min-w-0 w-full max-w-full flex-col overflow-y-auto bg-[#F8F9FA] p-4 sm:max-w-sm sm:p-5 transition-transform duration-300 ${
               drawerOpen ? "translate-x-0" : "translate-x-full"
             }`}
             onClick={(event) => event.stopPropagation()}

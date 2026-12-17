@@ -106,7 +106,13 @@ const ProductDetails = () => {
   }, [product?.id]);
 
   useEffect(() => {
-    if (reviewKey) localStorage.setItem(reviewKey, JSON.stringify(savedReviews));
+    if (reviewKey) {
+      try {
+        localStorage.setItem(reviewKey, JSON.stringify(savedReviews));
+      } catch {
+        // suppress quota errors
+      }
+    }
   }, [reviewKey, savedReviews]);
 
   const handleAddToCart = () => {
@@ -208,7 +214,7 @@ const ProductDetails = () => {
           aria-label="Product gallery"
           className="flex min-w-0 flex-col-reverse gap-3.5 sm:flex-row sm:gap-4 lg:col-span-7"
         >
-          <div className="flex shrink-0 gap-2.5 overflow-x-auto pb-1 sm:flex-col sm:overflow-visible sm:pb-0">
+          <div className="flex w-full max-w-full shrink-0 gap-2.5 overflow-x-auto pb-1 sm:w-auto sm:max-w-none sm:flex-col sm:overflow-visible sm:pb-0">
             {gallery.map((image, index) => (
               <Button
                 key={`${image}-${index}`}
@@ -414,7 +420,7 @@ const ProductDetails = () => {
 
       <section className="border-t border-[#E8E4DD] py-8 sm:py-12">
         <Container>
-          <div className="flex max-w-full gap-5 overflow-x-auto border-b border-[#E8E4DD] pb-3 sm:gap-8">
+          <div className="flex w-full max-w-full gap-5 overflow-x-auto border-b border-[#E8E4DD] pb-3 sm:gap-8">
             {[
               ["description", "Description & craft"],
               ["specifications", "Specifications & care"],
@@ -457,9 +463,9 @@ const ProductDetails = () => {
                 ["Dimensions", product.dimensions ? Object.values(product.dimensions).join(" × ") : "Designed for daily use"],
                 ["Warranty & returns", "2-year authenticity warranty · 14-day returns"],
               ].map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-4 border-b border-[#E8E4DD] py-3 text-xs">
-                  <dt className="text-[#756F66]">{label}</dt>
-                  <dd className="text-right capitalize text-[#171512]">{String(value)}</dd>
+                <div key={label} className="flex min-w-0 justify-between gap-4 border-b border-[#E8E4DD] py-3 text-xs">
+                  <dt className="shrink-0 text-[#756F66]">{label}</dt>
+                  <dd className="min-w-0 break-words text-right capitalize text-[#171512]">{String(value)}</dd>
                 </div>
               ))}
             </dl>
