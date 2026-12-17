@@ -83,7 +83,7 @@ const ContactUs = () => {
             <div role="status" className="mt-6 border border-[#D9D2C6] bg-white p-5">
               <FiCheck aria-hidden="true" className="h-5 w-5 text-[#C32929]" />
               <h3 className="mt-3 text-sm font-medium">Your inquiry is with the concierge.</h3>
-              <p className="mt-1 text-xs leading-relaxed text-[#756F66]">Reference {receipt.id}. A reply will be sent to {receipt.email}.</p>
+              <p className="mt-1 break-words text-xs leading-relaxed text-[#756F66]">Reference {receipt.id}. A reply will be sent to {receipt.email}.</p>
               <Button btnText="Send another inquiry" onClick={() => setReceipt(null)} className="mt-4 border-b border-[#171512] pb-0.5 text-[10px] font-semibold uppercase tracking-[0.14em]" />
             </div>
           ) : (

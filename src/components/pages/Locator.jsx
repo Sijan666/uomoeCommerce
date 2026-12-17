@@ -61,7 +61,7 @@ const Locator = () => {
       </header>
 
       <Container className="py-8 sm:py-12">
-        <div className="flex max-w-full gap-2 overflow-x-auto pb-2">
+        <div className="flex w-full max-w-full gap-2 overflow-x-auto pb-2">
           {filters.map((filter) => (
             <Button key={filter} btnText={filter} aria-pressed={activeRegion === filter} onClick={() => setActiveRegion(filter)} className={`shrink-0 rounded-full border px-3.5 py-2 text-[9px] font-medium uppercase tracking-[0.12em] transition-colors duration-200 ${activeRegion === filter ? "border-[#171512] bg-[#171512] text-white" : "border-[#E4DFD7] text-[#57524B] hover:border-[#171512]"}`} />
           ))}

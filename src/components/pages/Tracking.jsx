@@ -113,7 +113,7 @@ const Tracking = () => {
                   <p className="text-[10px] uppercase tracking-[0.16em] text-[#756F66]">Tracking reference</p>
                   <h2 className="mt-1 break-all text-lg font-semibold tracking-[0.08em]">{result.id}</h2>
                 </div>
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.1em]"><FiPackage aria-hidden="true" /> {result.status || "Order confirmed"}</span>
+                <span className="inline-flex max-w-full shrink-0 items-center gap-1.5 whitespace-normal rounded-full bg-white px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.1em]"><FiPackage aria-hidden="true" className="shrink-0" /> {result.status || "Order confirmed"}</span>
               </div>
 
               <ol className="mt-7 space-y-0">

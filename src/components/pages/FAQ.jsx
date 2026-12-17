@@ -63,7 +63,7 @@ const FAQ = () => {
             <FiSearch aria-hidden="true" className="shrink-0 text-[#756F66]" />
             <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search client services" className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-[#9A948B]" />
           </label>
-          <nav aria-label="FAQ categories" className="mt-5 flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible">
+          <nav aria-label="FAQ categories" className="mt-5 flex w-full max-w-full min-w-0 gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible">
             {categories.map((category) => (
               <Button key={category} btnText={category} aria-pressed={activeCategory === category} onClick={() => { setActiveCategory(category); setOpenQuestion(category === categories[0] ? questions[0].id : questions.find((item) => item.category === category)?.id || null); }} className={`shrink-0 rounded-full border px-3.5 py-2.5 text-left text-[9px] font-medium uppercase tracking-[0.12em] transition-colors duration-200 lg:rounded-none lg:border-x-0 lg:border-t-0 lg:px-0 ${activeCategory === category ? "border-[#171512] bg-[#171512] text-white lg:bg-transparent lg:text-[#C32929]" : "border-[#E6E1D8] text-[#57524B] hover:text-[#171512]"}`} />
             ))}

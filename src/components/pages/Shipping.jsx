@@ -13,9 +13,19 @@ const Shipping = () => {
     const [formError, setFormError] = useState("");
     const formRef = useRef(null);
     const navigate = useNavigate();
-    const { placeOrder, cart, subtotal, discount, coupon, total, shipping, shippingCost, setShipping, user, addresses, saveAddresses } = useShop();
+    const { placeOrder, cart, subtotal, discount, coupon, total, shipping, shippingCost, setShipping, user } = useShop();
 
-    const billing = addresses.billing || {};
+    const billing = {
+        firstName: user?.name?.split(" ")[0] || "",
+        lastName: user?.name?.split(" ").slice(1).join(" ") || "",
+        country: user?.country || "",
+        street: user?.address || "",
+        city: user?.city || "",
+        postalCode: user?.postalCode || "",
+        postcode: user?.postalCode || "",
+        phone: user?.phone || "",
+        email: user?.email || "",
+    };
     const submitOrder = () => {
         if (!formRef.current?.reportValidity()) {
             setFormError("Please complete all required billing details.");
@@ -29,7 +39,6 @@ const Shipping = () => {
         const customer = Object.fromEntries(formData.entries());
         const order = placeOrder({ ...customer, paymentMethod: selectedMethod });
         if (!order) return;
-        saveAddresses({ billing: customer, shipping: addresses.shipping || customer });
         navigate("/receivedOrder", { state: { order } });
     };
 

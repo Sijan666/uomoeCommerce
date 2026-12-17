@@ -39,10 +39,18 @@ const ReceivedOrder = () => {
     <main className="min-w-0 overflow-x-clip bg-white text-[#171512]">
       <header className="border-b border-[#E6E1D8] bg-[#F7F5F2] py-7 sm:py-10">
         <Container>
-          <div className="grid grid-cols-3 gap-2 sm:gap-4">
-            {["01. Shopping bag", "02. Shipping & checkout", "03. Order confirmation"].map((step, index) => (
-              <div key={step} className={`border-b-2 pb-2 text-[9px] font-medium uppercase leading-relaxed tracking-[0.12em] sm:text-[11px] sm:tracking-[0.16em] ${index === 2 ? "border-[#C32929] text-[#171512]" : "border-[#171512] text-[#171512]"}`}>
-                {step}
+          <div className="grid min-w-0 grid-cols-3 gap-2 sm:gap-4">
+            {[
+              ["01. Bag", "01. Shopping bag"],
+              ["02. Shipping", "02. Shipping & checkout"],
+              ["03. Confirm", "03. Order confirmation"],
+            ].map(([shortLabel, fullLabel], index) => (
+              <div
+                key={fullLabel}
+                className={`min-w-0 border-b-2 pb-2 text-[8px] font-medium uppercase leading-relaxed tracking-[0.08em] sm:text-[11px] sm:tracking-[0.16em] ${index === 2 ? "border-[#C32929] text-[#171512]" : "border-[#171512] text-[#171512]"}`}
+              >
+                <span className="sm:hidden">{shortLabel}</span>
+                <span className="hidden sm:inline">{fullLabel}</span>
               </div>
             ))}
           </div>
@@ -93,7 +101,7 @@ const ReceivedOrder = () => {
                   </div>
                 ))}
               </div>
-              <div className="ml-auto mt-4 max-w-xs space-y-2 text-xs">
+              <div className="mt-4 w-full max-w-xs space-y-2 text-xs sm:ml-auto">
                 <div className="flex justify-between gap-4"><span className="text-[#756F66]">Subtotal</span><span>{money(order.subtotal)}</span></div>
                 {order.coupon && <div className="flex justify-between gap-4 text-[#C32929]"><span>Offer · {order.coupon}</span><span>−{money(order.discount)}</span></div>}
                 <div className="flex justify-between gap-4"><span className="text-[#756F66]">{order.shipping || "Delivery"}</span><span>{Number(order.shippingCost) ? money(order.shippingCost) : "Complimentary"}</span></div>
