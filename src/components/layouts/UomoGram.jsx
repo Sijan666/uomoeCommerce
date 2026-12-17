@@ -43,8 +43,8 @@ const UomoGram = () => (
 
       <div className="mt-7 grid grid-cols-1 gap-5 sm:mt-9 sm:gap-6 lg:grid-cols-12">
         <article className="flex min-h-[300px] flex-col justify-between rounded-2xl bg-[#171512] p-6 text-white sm:min-h-[360px] sm:p-9 lg:col-span-6 lg:p-10">
-          <div className="flex items-center justify-between gap-3 text-[10px] uppercase tracking-[0.2em] text-[#A39E96]">
-            <span>ISSUE 01 • ATELIER NOTES</span>
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[9px] uppercase tracking-[0.14em] text-[#A39E96] sm:text-[10px] sm:tracking-[0.2em]">
+            <span className="min-w-0">ISSUE 01 • ATELIER NOTES</span>
             <span className="shrink-0">5 MIN READ</span>
           </div>
 
@@ -58,13 +58,13 @@ const UomoGram = () => (
             </p>
           </div>
 
-          <div className="mt-8 flex items-center justify-between gap-4 border-t border-white/15 pt-4">
-            <span className="text-[10px] uppercase tracking-[0.18em] text-[#8E8980]">
+          <div className="mt-8 flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-white/15 pt-4">
+            <span className="min-w-0 text-[9px] uppercase tracking-[0.14em] text-[#8E8980] sm:text-[10px] sm:tracking-[0.18em]">
               WINTER / SPRING 2026
             </span>
             <Link
               to="/blog"
-              className="shrink-0 border-b border-white pb-0.5 text-[11px] font-medium uppercase tracking-[0.18em] text-white transition-colors duration-200 hover:border-[#E5C185] hover:text-[#E5C185]"
+              className="shrink-0 border-b border-white pb-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-white transition-colors duration-200 hover:border-[#E5C185] hover:text-[#E5C185] sm:text-[11px] sm:tracking-[0.18em]"
             >
               READ ESSAY →
             </Link>
@@ -78,8 +78,8 @@ const UomoGram = () => (
               className="flex flex-col justify-between rounded-2xl border border-[#E6E1D8] bg-[#F7F5F2] p-6 sm:p-7"
             >
               <div>
-                <div className="flex items-center justify-between gap-3 text-[9px] uppercase tracking-[0.16em] text-[#756F66] sm:text-[10px] sm:tracking-[0.2em]">
-                  <span>{story.issue}</span>
+                <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[9px] uppercase tracking-[0.12em] text-[#756F66] sm:text-[10px] sm:tracking-[0.2em]">
+                  <span className="min-w-0">{story.issue}</span>
                   <span className="shrink-0">{story.readTime}</span>
                 </div>
                 <h3 className="mt-5 text-base font-medium text-[#171512] sm:text-lg">

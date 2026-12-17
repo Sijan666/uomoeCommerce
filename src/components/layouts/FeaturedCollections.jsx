@@ -61,7 +61,7 @@ const FeaturedCollections = () => {
     <Button
       btnText={
         <span
-          className={`group inline-flex flex-col items-start gap-1 font-sans text-[10px] font-medium uppercase tracking-[0.12em] sm:text-xs ${light ? "text-[#D6B89C]" : "text-[#222222]"}`}
+          className={`group inline-flex min-w-0 flex-col items-start gap-1 text-left font-sans text-[9px] font-medium uppercase tracking-[0.08em] sm:text-xs sm:tracking-[0.12em] ${light ? "text-[#D6B89C]" : "text-[#222222]"}`}
         >
           {label}
           <span
@@ -100,13 +100,13 @@ const FeaturedCollections = () => {
           {collections.map((collection, index) => (
             <article
               key={collection.id}
-              className={`group flex min-h-[215px] min-w-0 flex-col overflow-hidden border border-[#E6E0D8] p-3 transition-colors duration-300 hover:border-[#222222] sm:min-h-[260px] sm:p-4 lg:min-h-[380px] lg:p-6 ${collection.surface}`}
+              className={`group flex min-h-[215px] min-w-0 flex-col overflow-hidden border border-[#E6E0D8] p-2.5 transition-colors duration-300 hover:border-[#222222] sm:min-h-[260px] sm:p-4 lg:min-h-[380px] lg:p-6 ${collection.surface}`}
             >
               <div className="mb-3 flex items-center justify-between gap-2">
-                <p className="font-sans text-[9px] font-medium uppercase tracking-[0.16em] text-[#756C66] sm:text-[10px] sm:tracking-[0.2em]">
+                <p className="font-sans text-[8px] font-medium uppercase tracking-[0.1em] text-[#756C66] sm:text-[10px] sm:tracking-[0.2em]">
                   0{index + 1} / EDITION
                 </p>
-                <p className="font-sans text-[9px] uppercase tracking-[0.12em] text-[#756C66]">
+                <p className="shrink-0 font-sans text-[8px] uppercase tracking-[0.06em] text-[#756C66] sm:text-[9px] sm:tracking-[0.12em]">
                   {collection.count} PIECES
                 </p>
               </div>
@@ -145,11 +145,11 @@ const FeaturedCollections = () => {
             </article>
           ))}
 
-          <article className="relative min-h-[215px] min-w-0 overflow-hidden bg-[#1A1A1A] p-3 text-white sm:min-h-[260px] sm:p-4 lg:min-h-[380px] lg:p-6">
+          <article className="relative min-h-[215px] min-w-0 overflow-hidden bg-[#1A1A1A] p-2.5 text-white sm:min-h-[260px] sm:p-4 lg:min-h-[380px] lg:p-6">
             <div className="pointer-events-none absolute inset-2 border border-white/15 sm:inset-3" />
             <div className="relative z-[1] flex h-full flex-col justify-between p-1 sm:p-2">
               <div>
-                <p className="font-sans text-[9px] font-medium uppercase tracking-[0.16em] text-[#D6B89C] sm:text-[10px] sm:tracking-[0.2em]">
+                <p className="font-sans text-[8px] font-medium uppercase tracking-[0.1em] text-[#D6B89C] sm:text-[10px] sm:tracking-[0.2em]">
                   04 / PRIVATE GIFTING
                 </p>
                 <h3 className="mt-2 line-clamp-2 font-sans text-xs font-medium uppercase leading-snug tracking-[0.04em] text-white sm:mt-3 sm:text-base lg:text-lg">

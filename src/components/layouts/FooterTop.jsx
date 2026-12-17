@@ -11,9 +11,9 @@ const FooterTop = () => {
         <section id='adsTwo'>
             <div className="py-25">
                 <Container>
-                    <div className="flex flex-col md:flex-row gap-y-20 items-center justify-center gap-x-64">
+                    <div className="flex flex-col md:flex-row gap-y-14 md:gap-y-20 items-center justify-center gap-x-10 lg:gap-x-24 xl:gap-x-64 px-0 sm:px-4">
                         {/* ads1 */}
-                        <div className="">
+                        <div className="min-w-0 max-w-full">
                             <Image imgSrc={a1} className={'mx-auto'}/>
                             <div className="text-center">
                                 <h4 className='text-black text-[18px] font-medium font-sans pt-[23px] pb-2'>FAST AND FREE DELIVERY</h4>
@@ -21,7 +21,7 @@ const FooterTop = () => {
                             </div>
                         </div>
                         {/* ads2 */}
-                        <div className="">
+                        <div className="min-w-0 max-w-full">
                             <Image imgSrc={a2} className={'mx-auto'}/>
                             <div className="text-center">
                                 <h4 className='text-black text-[18px] font-medium font-sans pt-[23px] pb-2'>24/7 CUSTOMER SUPPORT</h4>
@@ -29,7 +29,7 @@ const FooterTop = () => {
                             </div>
                         </div>
                         {/* ads3 */}
-                        <div className="">
+                        <div className="min-w-0 max-w-full">
                             <Image imgSrc={a3} className={'mx-auto'}/>
                             <div className="text-center">
                                 <h4 className='text-black text-[18px] font-medium font-sans pt-[23px] pb-2'>MONEY BACK GUARANTEE</h4>

@@ -41,7 +41,7 @@ const Promotionalbanner = () => {
         </div>
 
         <div className="mt-7 grid grid-cols-1 gap-4 sm:mt-9 md:grid-cols-2 sm:gap-6">
-          <article className="flex min-h-[300px] flex-col justify-between border border-[#E6E1D8] bg-[#F7F5F2] p-6 sm:min-h-[360px] sm:p-9 lg:p-11">
+          <article className="flex min-h-[300px] min-w-0 flex-col justify-between border border-[#E6E1D8] bg-[#F7F5F2] p-4 sm:min-h-[360px] sm:p-9 lg:p-11">
             <div className="flex flex-col items-start gap-1 text-[10px] uppercase tracking-[0.2em] text-[#756F66] min-[420px]:flex-row min-[420px]:items-center min-[420px]:justify-between">
               <span>EDIT 01 / STUDIO TAILORING</span>
               <span className="shrink-0">STARTING AT $19</span>
@@ -64,7 +64,7 @@ const Promotionalbanner = () => {
             </div>
           </article>
 
-          <article className="flex min-h-[300px] flex-col justify-between border border-[#171512] bg-[#171512] p-6 text-white sm:min-h-[360px] sm:p-9 lg:p-11">
+          <article className="flex min-h-[300px] min-w-0 flex-col justify-between border border-[#171512] bg-[#171512] p-4 text-white sm:min-h-[360px] sm:p-9 lg:p-11">
             <div className="flex flex-col items-start gap-1 text-[10px] uppercase tracking-[0.2em] text-[#A39E96] min-[420px]:flex-row min-[420px]:items-center min-[420px]:justify-between">
               <span>EDIT 02 / SIGNATURE OBJECTS</span>
               <span className="shrink-0">STARTING AT $34</span>
