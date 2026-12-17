@@ -1,9 +1,17 @@
 
 
-const Container = ({children , className}) => {
-    return (
-        <div className={`lg:w-352.5 px-3 lg:px-0 mx-auto ${className}`}>{children}</div>
-    )
-}
+const Container = ({ children, className = "" }) => {
+  const hasMaxWidth = /(^|\s)!?max-w-/.test(className);
+
+  return (
+    <div
+      className={`mx-auto min-w-0 w-full overflow-x-clip px-3.5 sm:px-6 lg:px-8 ${
+        hasMaxWidth ? "" : "max-w-full 2xl:max-w-[1474px]"
+      } ${className}`}
+    >
+      {children}
+    </div>
+  );
+};
 
 export default Container
