@@ -74,24 +74,44 @@ const Checkout = () => {
     shipping,
     setShipping,
     user,
-    addresses,
-    saveAddresses,
+    updateProfile,
     applyCoupon,
     placeOrder,
   } = useShop();
-  const savedAddress = addresses?.shipping || {};
   const [contact, setContact] = useState({
     fullName: user?.name || "",
     email: user?.email || "",
-    phone: user?.phone || savedAddress.phone || "",
+    phone: user?.phone || "",
   });
   const [address, setAddress] = useState({
-    street: savedAddress.street || "",
-    apartment: savedAddress.apartment || "",
-    city: savedAddress.city || "",
-    postalCode: savedAddress.postalCode || "",
-    country: savedAddress.country || "Bangladesh",
+    street: user?.address || "",
+    apartment: "",
+    city: user?.city || "",
+    postalCode: user?.postalCode || "",
+    country: user?.country || "",
   });
+  useEffect(() => {
+    setContact({
+      fullName: user?.name || "",
+      email: user?.email || "",
+      phone: user?.phone || "",
+    });
+    setAddress({
+      street: user?.address || "",
+      apartment: "",
+      city: user?.city || "",
+      postalCode: user?.postalCode || "",
+      country: user?.country || "",
+    });
+  }, [
+    user?.email,
+    user?.name,
+    user?.phone,
+    user?.address,
+    user?.city,
+    user?.postalCode,
+    user?.country,
+  ]);
   const initialDelivery =
     shipping === "Global Express Courier" || shipping === "Express Courier"
       ? "Global Express Courier"
@@ -113,7 +133,9 @@ const Checkout = () => {
   const deliveryFee = selectedDelivery?.price(subtotal) || 0;
   const finalTotal = Math.max(0, subtotal - discount + deliveryFee);
   const totalItems = cart.reduce((total, item) => total + Number(item.quantity || 0), 0);
-  const hasSavedAddress = Boolean(savedAddress.street || savedAddress.city || savedAddress.postalCode);
+  const hasSavedAddress = Boolean(
+    user && (user.address || user.city || user.postalCode || user.country),
+  );
 
   useEffect(() => {
     setShipping(deliveryMethod);
@@ -137,14 +159,15 @@ const Checkout = () => {
   };
 
   const useSavedAddress = () => {
+    if (!user) return;
     setAddress({
-      street: savedAddress.street || "",
-      apartment: savedAddress.apartment || "",
-      city: savedAddress.city || "",
-      postalCode: savedAddress.postalCode || "",
-      country: savedAddress.country || "Bangladesh",
+      street: user.address || "",
+      apartment: "",
+      city: user.city || "",
+      postalCode: user.postalCode || "",
+      country: user.country || "",
     });
-    if (savedAddress.phone) updateContact("phone", savedAddress.phone);
+    if (user.phone) updateContact("phone", user.phone);
   };
 
   const applyPromo = () => {
@@ -208,7 +231,14 @@ const Checkout = () => {
         phone: contact.phone.trim(),
         fullName: contact.fullName.trim(),
       };
-      if (saveAddress) saveAddresses({ shipping: shippingAddress });
+      if (saveAddress && user?.email) {
+        updateProfile({
+          address: shippingAddress.street.trim(),
+          city: shippingAddress.city.trim(),
+          postalCode: shippingAddress.postalCode.trim(),
+          country: shippingAddress.country.trim(),
+        });
+      }
 
       const order = placeOrder({
         fullName: contact.fullName.trim(),
@@ -250,19 +280,29 @@ const Checkout = () => {
       <header className="border-b border-[#E6E1D8] bg-[#F7F5F2] py-6 sm:py-8">
         <Container>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <Link to="/cart" className="inline-flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.16em] text-[#57524B] transition-colors hover:text-[#171512] sm:text-[11px]">
+            <Link to="/cart" className="inline-flex cursor-pointer items-center gap-2 text-[10px] font-medium uppercase tracking-[0.16em] text-[#57524B] transition-colors hover:text-[#171512] sm:text-[11px]">
               <FiArrowLeft aria-hidden="true" /> Return to bag
             </Link>
             <p className="inline-flex items-center gap-1.5 text-[9px] uppercase tracking-[0.14em] text-[#756F66] sm:text-[10px] sm:tracking-[0.18em]">
               <FiShield aria-hidden="true" /> 256-bit encrypted checkout
             </p>
           </div>
-          <nav aria-label="Checkout progress" className="grid max-w-2xl grid-cols-3 gap-2 sm:gap-4">
-            <Link to="/cart" className="flex min-w-0 items-center gap-1.5 border-b-2 border-[#171512] pb-2 text-[8px] font-medium uppercase leading-relaxed tracking-[0.1em] text-[#57524B] sm:gap-2 sm:text-[10px] sm:tracking-[0.14em]">
-              <FiCheck aria-hidden="true" className="shrink-0 text-[#C32929]" /> <span>01. Shopping bag</span>
+          <nav aria-label="Checkout progress" className="grid w-full max-w-2xl grid-cols-3 gap-2 sm:gap-4">
+            <Link to="/cart" className="flex min-w-0 cursor-pointer items-center gap-1 border-b-2 border-[#171512] pb-2 text-[8px] font-medium uppercase leading-relaxed tracking-[0.06em] text-[#57524B] sm:gap-2 sm:text-[10px] sm:tracking-[0.14em]">
+              <FiCheck aria-hidden="true" className="shrink-0 text-[#C32929]" />
+              <span className="min-w-0">
+                <span className="sm:hidden">01. Bag</span>
+                <span className="hidden sm:inline">01. Shopping bag</span>
+              </span>
             </Link>
-            <div aria-current="step" className="border-b-2 border-[#171512] pb-2 text-[8px] font-semibold uppercase leading-relaxed tracking-[0.1em] text-[#171512] sm:text-[10px] sm:tracking-[0.14em]">02. Shipping & payment</div>
-            <div className="border-b-2 border-[#E6E1D8] pb-2 text-[8px] font-medium uppercase leading-relaxed tracking-[0.1em] text-[#9A948B] sm:text-[10px] sm:tracking-[0.14em]">03. Order confirmation</div>
+            <div aria-current="step" className="min-w-0 border-b-2 border-[#171512] pb-2 text-[8px] font-semibold uppercase leading-relaxed tracking-[0.06em] text-[#171512] sm:text-[10px] sm:tracking-[0.14em]">
+              <span className="sm:hidden">02. Shipping</span>
+              <span className="hidden sm:inline">02. Shipping &amp; payment</span>
+            </div>
+            <div className="min-w-0 border-b-2 border-[#E6E1D8] pb-2 text-[8px] font-medium uppercase leading-relaxed tracking-[0.06em] text-[#9A948B] sm:text-[10px] sm:tracking-[0.14em]">
+              <span className="sm:hidden">03. Confirm</span>
+              <span className="hidden sm:inline">03. Order confirmation</span>
+            </div>
           </nav>
         </Container>
       </header>
@@ -277,7 +317,7 @@ const Checkout = () => {
               accessory={user ? (
                 <span className="max-w-full truncate rounded-full bg-[#F7F5F2] px-3 py-1.5 text-[9px] text-[#756F66]">Signed in as {user.email}</span>
               ) : (
-                <Link to="/login" state={{ from: "/checkout" }} className="text-[9px] font-medium text-[#756F66] underline underline-offset-2 hover:text-[#171512]">Sign in for faster checkout</Link>
+                <Link to="/login" state={{ from: "/checkout" }} className="cursor-pointer text-[9px] font-medium text-[#756F66] underline underline-offset-2 hover:text-[#171512]">Sign in for faster checkout</Link>
               )}
             />
             <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
@@ -356,8 +396,8 @@ const Checkout = () => {
 
         <aside className="min-w-0 space-y-5 rounded-2xl border border-[#E6E1D8] bg-[#FAF8F5] p-5 sm:p-7 lg:sticky lg:top-6 lg:col-span-5">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="min-w-0 truncate text-xs font-semibold uppercase tracking-[0.16em]">Order summary ({totalItems} pieces)</h2>
-            <Link to="/cart" className="shrink-0 border-b border-[#171512] pb-0.5 text-[9px] font-medium uppercase tracking-[0.13em] hover:text-[#C32929]">Edit bag</Link>
+            <h2 className="min-w-0 truncate text-[10px] font-semibold uppercase tracking-[0.1em] sm:text-xs sm:tracking-[0.16em]">Order summary ({totalItems} pieces)</h2>
+            <Link to="/cart" className="shrink-0 cursor-pointer border-b border-[#171512] pb-0.5 text-[9px] font-medium uppercase tracking-[0.13em] hover:text-[#C32929]">Edit bag</Link>
           </div>
 
           <div className="max-h-[260px] divide-y divide-[#E6E1D8] overflow-y-auto pr-1">

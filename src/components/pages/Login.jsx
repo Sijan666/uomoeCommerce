@@ -19,21 +19,13 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-
-  const fillDemo = () => {
-    setEmail("client@uomo-archive.com");
-    setPassword("Uomo2026!");
-    setError("");
-    setNotice("Demo client details are ready. Select Sign in to continue.");
-  };
 
   const submit = (event) => {
     event.preventDefault();
     setError("");
     const authenticated = login(email, password);
     if (!authenticated) {
-      setError("We could not verify those details. Check your email and password or create an account.");
+      setError("Invalid email or password.");
       return;
     }
     const destination = location.state?.from?.pathname || location.state?.from || "/profile";
@@ -57,8 +49,8 @@ const Login = () => {
 
           <section className="min-w-0 rounded-2xl border border-[#EAEAEA] bg-white p-5 sm:p-8 lg:col-span-7 lg:p-10">
             <div className="inline-flex max-w-full rounded-full border border-[#E6E1D8] bg-[#F7F5F2] p-1">
-              <Link to="/login" aria-current="page" className="rounded-full bg-[#171512] px-4 py-2 text-[9px] font-semibold uppercase tracking-[0.14em] text-white sm:px-5 sm:text-[10px]">Sign in</Link>
-              <Link to="/register" className="rounded-full px-4 py-2 text-[9px] font-medium uppercase tracking-[0.14em] text-[#57524B] transition-colors hover:text-[#171512] sm:px-5 sm:text-[10px]">Create account</Link>
+              <Link to="/login" aria-current="page" className="cursor-pointer rounded-full bg-[#171512] px-4 py-2 text-[9px] font-semibold uppercase tracking-[0.14em] text-white sm:px-5 sm:text-[10px]">Sign in</Link>
+              <Link to="/register" className="cursor-pointer rounded-full px-4 py-2 text-[9px] font-medium uppercase tracking-[0.14em] text-[#57524B] transition-colors hover:text-[#171512] sm:px-5 sm:text-[10px]">Create account</Link>
             </div>
 
             <div className="mt-7">
@@ -67,8 +59,6 @@ const Login = () => {
               <p className="mt-2 text-xs leading-relaxed text-[#756F66]">Continue to your saved pieces, orders, and client details.</p>
             </div>
 
-            <Button btnText="Fill demo client account" onClick={fillDemo} className="mt-5 rounded-full border border-[#DCD7CF] bg-[#FAF8F5] px-4 py-2.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#171512] transition-colors hover:border-[#171512]" />
-            {notice && <p role="status" className="mt-3 text-[11px] text-[#756F66]">{notice}</p>}
             {error && <p role="alert" className="mt-4 border border-[#E8C9C9] bg-[#FFF8F7] px-3.5 py-3 text-xs leading-relaxed text-[#9F1D2B]">{error}</p>}
 
             <form onSubmit={submit} className="mt-6 space-y-4">
@@ -86,7 +76,7 @@ const Login = () => {
               <Button type="submit" btnText={<><FiLock aria-hidden="true" /> Sign in to archive</>} className="flex w-full items-center justify-center gap-2 rounded-full bg-[#171512] py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-white transition-colors duration-200 hover:bg-[#C32929]" />
             </form>
 
-            <p className="mt-5 text-center text-xs text-[#756F66]">New to UOMO? <Link to="/register" className="font-medium text-[#171512] underline underline-offset-4">Create a private account</Link></p>
+            <p className="mt-5 text-center text-xs text-[#756F66]">New to UOMO? <Link to="/register" className="cursor-pointer font-medium text-[#171512] underline underline-offset-4">Create a private account</Link></p>
           </section>
         </div>
       </Container>

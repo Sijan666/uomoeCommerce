@@ -15,10 +15,8 @@ const Profile = () => {
     cartCount,
     wishlist,
     orders,
-    addresses,
     updateProfile,
     updatePassword,
-    saveAddresses,
   } = useShop();
   const [personal, setPersonal] = useState({ name: "", email: "", phone: "" });
   const [address, setAddress] = useState({ street: "", city: "", postalCode: "", country: "" });
@@ -30,12 +28,12 @@ const Profile = () => {
   useEffect(() => {
     setPersonal({ name: user?.name || "", email: user?.email || "", phone: user?.phone || "" });
     setAddress({
-      street: addresses?.shipping?.street || "",
-      city: addresses?.shipping?.city || "",
-      postalCode: addresses?.shipping?.postalCode || "",
-      country: addresses?.shipping?.country || "",
+      street: user?.address || "",
+      city: user?.city || "",
+      postalCode: user?.postalCode || "",
+      country: user?.country || "",
     });
-  }, [user, addresses]);
+  }, [user]);
 
   if (!user) return <Navigate to="/login" replace state={{ from: "/profile" }} />;
 
@@ -58,8 +56,17 @@ const Profile = () => {
 
   const handleAddressSave = (event) => {
     event.preventDefault();
-    saveAddresses({ shipping: address });
-    setAddressMessage("Delivery address saved ✓");
+    const saved = updateProfile({
+      address: address.street.trim(),
+      city: address.city.trim(),
+      postalCode: address.postalCode.trim(),
+      country: address.country.trim(),
+    });
+    setAddressMessage(
+      saved
+        ? "Delivery address saved ✓"
+        : "We could not save your delivery address. Please try again.",
+    );
   };
 
   const handlePasswordSave = (event) => {
@@ -132,7 +139,7 @@ const Profile = () => {
               ["Shopping bag", "/cart"],
               ["Track an order", "/tracking"],
             ].map(([label, to]) => (
-              <Link key={to} to={to} className="flex items-center justify-between gap-2 rounded-xl px-3.5 py-3 text-xs transition-colors hover:bg-[#F7F5F2]">
+              <Link key={to} to={to} className="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-3.5 py-3 text-xs transition-colors hover:bg-[#F7F5F2]">
                 {label}<FiArrowRight aria-hidden="true" className="shrink-0 text-[#756F66]" />
               </Link>
             ))}
