@@ -85,7 +85,7 @@ const ProductCard = ({ product, className = "", ...legacyProps }) => {
       ) : (
         <FiShoppingBag aria-hidden="true" className="h-3.5 w-3.5" />
       )}
-      <span>{added ? "Added to cart" : "Add to cart"}</span>
+      <span className="min-w-0 truncate">{added ? "Added to cart" : "Add to cart"}</span>
     </>
   );
 
@@ -111,7 +111,7 @@ const ProductCard = ({ product, className = "", ...legacyProps }) => {
         </Link>
 
         {discount >= 5 && (
-          <span className="absolute left-2 top-2 rounded-full bg-[#171512] px-2 py-1 text-[10px] font-medium text-white sm:left-3 sm:top-3">
+          <span className="absolute left-1.5 top-1.5 rounded-full bg-[#171512] px-1.5 py-0.5 text-[9px] font-medium leading-none text-white sm:left-3 sm:top-3 sm:px-2 sm:py-1 sm:text-[10px]">
             −{Math.round(discount)}%
           </span>
         )}
@@ -134,7 +134,7 @@ const ProductCard = ({ product, className = "", ...legacyProps }) => {
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col px-1 pb-1 pt-3 sm:px-1.5">
-        <div className="flex items-center justify-between gap-2 text-[11px] text-[#756F66]">
+        <div className="flex min-w-0 items-center justify-between gap-2 text-[10px] text-[#756F66] sm:text-[11px]">
           <span className="min-w-0 truncate capitalize">{category}</span>
           <span
             className="flex shrink-0 items-center gap-1"
@@ -166,7 +166,7 @@ const ProductCard = ({ product, className = "", ...legacyProps }) => {
         <Button
           btnText={addLabel}
           onClick={handleAddToCart}
-          className={`mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-[#171512] py-2 text-[11px] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171512] sm:py-2.5 sm:text-xs ${
+          className={`mt-3 flex w-full min-w-0 items-center justify-center gap-1.5 rounded-full border border-[#171512] px-1.5 py-2 text-[10px] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171512] sm:gap-2 sm:py-2.5 sm:text-xs ${
             added ? "bg-white text-[#171512]" : "bg-[#171512] text-white"
           }`}
         />
@@ -233,7 +233,7 @@ const ProductCard = ({ product, className = "", ...legacyProps }) => {
               <Button
                 btnText={addLabel}
                 onClick={handleAddToCart}
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#171512] py-3 text-xs font-medium text-white"
+                className="mt-5 flex w-full min-w-0 items-center justify-center gap-2 rounded-full bg-[#171512] px-3 py-3 text-xs font-medium text-white"
               />
               <Button
                 btnText={
@@ -244,7 +244,7 @@ const ProductCard = ({ product, className = "", ...legacyProps }) => {
                 }
                 aria-pressed={isWishlisted}
                 onClick={handleWishlist}
-                className="mt-2 flex w-full items-center justify-center gap-2 rounded-full border border-[#DCD7CF] py-3 text-xs font-medium text-[#171512]"
+                className="mt-2 flex w-full min-w-0 items-center justify-center gap-2 rounded-full border border-[#DCD7CF] px-3 py-3 text-xs font-medium text-[#171512]"
               />
 
               <Link

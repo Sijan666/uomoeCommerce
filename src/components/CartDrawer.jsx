@@ -46,7 +46,7 @@ const CartDrawer = ({ open, onClose }) => {
     >
       <aside
         aria-label="Shopping bag"
-        className="flex h-full w-full max-w-[420px] flex-col justify-between bg-white shadow-2xl"
+        className="flex h-full min-w-0 w-full max-w-[100vw] flex-col justify-between bg-white shadow-2xl sm:max-w-[420px]"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex min-h-0 flex-1 flex-col">
