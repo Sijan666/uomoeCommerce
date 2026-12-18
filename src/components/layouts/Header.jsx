@@ -14,6 +14,7 @@ import { Link } from "react-router-dom";
 import { useLocation, useNavigate } from "react-router-dom";
 import { MdKeyboardArrowRight } from "react-icons/md";
 import {
+  ArrowRight,
   Heart,
   Menu,
   Search,
@@ -34,6 +35,7 @@ const Header = () => {
   const [activeMenu, setActiveMenu] = useState("main");
   const [showPage, setShowPage] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
+  const [drawerSearchOpen, setDrawerSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const searchRef = useRef(null);
   const mobileSearchRef = useRef(null);
@@ -53,6 +55,17 @@ const Header = () => {
           .filter(Boolean)
           .some((value) => String(value).toLowerCase().includes(normalizedSearch)),
       ).slice(0, 6)
+    : [];
+  const drawerSearchResults = normalizedSearch
+    ? products
+        .filter((product) =>
+          [product.title, product.brand, product.category, product.slug]
+            .filter(Boolean)
+            .some((value) =>
+              String(value).toLowerCase().includes(normalizedSearch),
+            ),
+        )
+        .slice(0, 5)
     : [];
 
   useEffect(() => {
@@ -100,6 +113,7 @@ const Header = () => {
 
   useEffect(() => {
     setShowSearch(false);
+    setDrawerSearchOpen(false);
     setShowCart(false);
     setShowLogin(false);
     setShow(false);
@@ -125,11 +139,46 @@ const Header = () => {
     setShow(false);
   };
 
+  const toggleDrawerSearch = () => {
+    setDrawerSearchOpen((current) => !current);
+  };
+
+  const handleDrawerSearchClear = () => {
+    if (searchQuery.trim()) {
+      setSearchQuery("");
+      return;
+    }
+    setDrawerSearchOpen(false);
+  };
+
+  const selectDrawerSearchProduct = (product) => {
+    setDrawerSearchOpen(false);
+    setSearchQuery("");
+    setShow(false);
+    setActiveMenu("main");
+    navigate(`/product/${product.slug}`);
+  };
+
+  const openCartFromMobileMenu = () => {
+    setShow(false);
+    setActiveMenu("main");
+    setShowSearch(false);
+    setShowPage(false);
+    setShowCart(true);
+  };
+
+  const closeDrawer = () => {
+    setShow(false);
+    setDrawerSearchOpen(false);
+    setActiveMenu("main");
+  };
+
   const submitSearch = (event) => {
     event.preventDefault();
     const query = searchQuery.trim();
     if (!query) return;
     setShowSearch(false);
+    setDrawerSearchOpen(false);
     setShow(false);
     navigate(`/shop?search=${encodeURIComponent(query)}`);
   };
@@ -412,11 +461,15 @@ const Header = () => {
             </div>
             {/* small device header */}
             <div className="fixed top-0 left-0 w-full max-w-full z-99">
-              <div className="lg:hidden w-full max-w-full relative bg-white p-3 sm:p-4 lg:p-0">
-                <div className="flex min-w-0 justify-between items-center gap-x-3">
+              <div className="lg:hidden w-full max-w-full relative bg-white p-3 sm:p-4">
+                <div className="flex min-w-0 items-center justify-between gap-x-3">
                   {/* logo */}
                   <div className="logo min-w-0 shrink-0">
-                    <Link to={"/"} aria-label="UOMO home">
+                    <Link
+                      to={"/"}
+                      aria-label="UOMO home"
+                      className="cursor-pointer"
+                    >
                       <Image
                         imgSrc={logo}
                         className="max-[374px]:!w-[88px]"
@@ -424,201 +477,360 @@ const Header = () => {
                       />
                     </Link>
                   </div>
-                  <div className="nav shrink-0">
-                    <Button
-                      btnText={<Menu size={20} strokeWidth={1.75} />}
-                      onClick={() => {
-                        handleShow();
-                        setActiveMenu("main");
-                      }}
-                      className="flex h-8 w-8 items-center justify-center border-0 bg-transparent p-0 leading-none lg:hidden"
-                      aria-label={
-                        show ? "Close navigation menu" : "Open navigation menu"
-                      }
-                      aria-expanded={show}
-                    />
-                    <nav
-                      ref={mobileNavRef}
-                      inert={!show}
-                      aria-hidden={!show}
-                      className={`fixed inset-0 z-[110] flex w-full max-w-full flex-col overflow-x-hidden overflow-y-auto bg-white px-4 py-4 transition-[opacity,visibility] duration-300 ease-in-out sm:px-5 sm:py-5 ${show ? "visible opacity-100 pointer-events-auto" : "invisible opacity-0 pointer-events-none"}`}
-                    >
-                      {/* drawer header */}
-                      <div className="flex items-center justify-between gap-3 border-b border-[#E4E4E4] pb-4">
-                        <Link
-                          to="/"
-                          onClick={() => setShow(false)}
-                          aria-label="UOMO home"
-                          className="min-w-0"
-                        >
-                          <Image
-                            imgSrc={logo}
-                            className="h-6 w-auto object-contain sm:h-7"
-                            imgAlt="UOMO"
-                          />
-                        </Link>
-                        <Button
-                          btnText={<X size={20} strokeWidth={1.75} />}
-                          onClick={() => {
-                            setShow(false);
-                            setActiveMenu("main");
-                          }}
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-[#222222] transition-colors duration-200 hover:bg-[#F7F5F2]"
-                          aria-label="Close navigation menu"
-                        />
-                      </div>
-
-                      {/* quick actions */}
-                      <div className="mt-4 grid grid-cols-4 gap-2 rounded-xl border border-[#E4E4E4] bg-[#F7F5F2] p-2">
-                        <Button
-                          btnText={<Search size={19} strokeWidth={1.75} />}
-                          onClick={handleSearch}
-                          className="relative flex h-10 w-full items-center justify-center rounded-lg border-0 bg-transparent p-0 text-[#222222] transition-colors duration-200 hover:bg-white"
-                          aria-label="Open product search"
-                          aria-expanded={showSearch}
-                        />
-                        <Link
-                          to={user ? "/profile" : "/login"}
-                          onClick={() => setShow(false)}
-                          aria-label="Account"
-                          className="relative flex h-10 w-full items-center justify-center rounded-lg text-[#222222] transition-colors duration-200 hover:bg-white"
-                        >
-                          <UserRound size={19} strokeWidth={1.75} />
-                        </Link>
-                        <Link
-                          to="/wishlist"
-                          onClick={() => setShow(false)}
-                          aria-label={`Wishlist, ${wishlistCount} items`}
-                          className="relative flex h-10 w-full items-center justify-center rounded-lg text-[#222222] transition-colors duration-200 hover:bg-white"
-                        >
-                          <Heart size={19} strokeWidth={1.75} />
-                          <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#B9A16B] px-1 text-[9px] leading-none text-white">
-                            {wishlistCount}
-                          </span>
-                        </Link>
-                        <Button
-                          btnText={
-                            <>
-                              <ShoppingBag size={19} strokeWidth={1.75} />
-                              <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#B9A16B] px-1 text-[9px] leading-none text-white">
-                                {cartCount}
-                              </span>
-                            </>
-                          }
-                          onClick={handleCart}
-                          className="relative flex h-10 w-full items-center justify-center rounded-lg border-0 bg-transparent p-0 text-[#222222] transition-colors duration-200 hover:bg-white"
-                          aria-label={`Shopping cart, ${cartCount} items`}
-                          aria-expanded={showCart}
-                        />
-                      </div>
-
-                      {/* main menu */}
-                      <ul className="mt-5 flex flex-col gap-y-5 border-b border-[#E4E4E4] pb-5">
-                        <li className="font-sans font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer">
-                          <Link
-                            to="/"
-                            onClick={() => setShow(false)}
-                            className="flex w-full justify-between items-center"
-                          >
-                            HOME
-                          </Link>
-                        </li>
-                        <li className="font-sans font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer">
-                          <Link
-                            to="/shop"
-                            onClick={() => setShow(false)}
-                            className="flex w-full items-center"
-                          >
-                            SHOP
-                          </Link>
-                        </li>
-                        <li className="font-sans font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer">
-                          <Link
-                            to="/blog"
-                            onClick={() => setShow(false)}
-                            className="flex w-full justify-between items-center"
-                          >
-                            JOURNAL
-                          </Link>
-                        </li>
-                        <li className="font-sans font-medium text-[14px] beforeAfterBlack flex justify-between items-center">
-                          <Button
-                            btnText={
-                              <>
-                                PAGES
-                                <MdKeyboardArrowRight
-                                  size={18}
-                                  className={
-                                    activeMenu === "pages"
-                                      ? "rotate-90 transition-transform"
-                                      : "transition-transform"
-                                  }
-                                />
-                              </>
-                            }
-                            onClick={() =>
-                              setActiveMenu((current) =>
-                                current === "pages" ? "main" : "pages",
-                              )
-                            }
-                            className="flex w-full items-center justify-between border-0 bg-transparent p-0 text-left"
-                            aria-expanded={activeMenu === "pages"}
-                          />
-                        </li>
-                        {activeMenu === "pages" && (
-                          <li>
-                            <ul className="flex flex-col gap-y-4 border-l border-[#E4E4E4] pl-4">
-                              <li className="font-sans font-normal text-[14px] text-[#222222] cursor-pointer">
-                                <Link to="/about" onClick={() => setShow(false)}>
-                                  About Us
-                                </Link>
-                              </li>
-                              <li className="font-sans font-normal text-[14px] text-[#222222] cursor-pointer">
-                                <Link to="/locator" onClick={() => setShow(false)}>
-                                  Store Locator
-                                </Link>
-                              </li>
-                              <li className="font-sans font-normal text-[14px] text-[#222222] cursor-pointer">
-                                <Link to="/tracking" onClick={() => setShow(false)}>
-                                  Order Tracking
-                                </Link>
-                              </li>
-                              <li className="font-sans font-normal text-[14px] text-[#222222] cursor-pointer">
-                                <Link to="/faq" onClick={() => setShow(false)}>
-                                  FAQ &amp; Shipping
-                                </Link>
-                              </li>
-                              <li className="font-sans font-normal text-[14px] text-[#222222] cursor-pointer">
-                                <Link to="/terms" onClick={() => setShow(false)}>
-                                  Terms &amp; Conditions
-                                </Link>
-                              </li>
-                            </ul>
-                          </li>
-                        )}
-                        <li className="font-sans font-medium text-[14px] beforeAfterBlack flex justify-between items-center cursor-pointer">
-                          <Link
-                            to="/contact"
-                            onClick={() => setShow(false)}
-                            className="flex w-full justify-between items-center"
-                          >
-                            CONTACT
-                          </Link>
-                        </li>
-                      </ul>
-
-                      {/* social links */}
-                      <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-[#222222]">
-                        <FaFacebookF size={15} className="cursor-pointer" />
-                        <FaTwitter size={15} className="cursor-pointer" />
-                        <FaInstagram size={15} className="cursor-pointer" />
-                        <FaYoutube size={15} className="cursor-pointer" />
-                        <FaPinterest size={15} className="cursor-pointer" />
-                      </div>
-                    </nav>
-                  </div>
+                  {/* hamburger */}
+                  <Button
+                    btnText={<Menu size={20} strokeWidth={1.75} />}
+                    onClick={() => {
+                      handleShow();
+                      setActiveMenu("main");
+                    }}
+                    className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center border-0 bg-transparent p-0 leading-none"
+                    aria-label={
+                      show ? "Close navigation menu" : "Open navigation menu"
+                    }
+                    aria-expanded={show}
+                    aria-controls="mobile-side-drawer"
+                  />
                 </div>
               </div>
+
+              {/* drawer backdrop */}
+              <div
+                onClick={closeDrawer}
+                aria-hidden="true"
+                className={`lg:hidden fixed inset-0 z-[110] bg-black/45 backdrop-blur-[2px] transition-opacity duration-300 ease-out ${
+                  show
+                    ? "visible opacity-100 pointer-events-auto"
+                    : "invisible opacity-0 pointer-events-none"
+                }`}
+              />
+
+              {/* side drawer */}
+              <aside
+                id="mobile-side-drawer"
+                ref={mobileNavRef}
+                inert={!show}
+                aria-hidden={!show}
+                aria-label="Mobile navigation"
+                className={`lg:hidden fixed top-0 right-0 bottom-0 z-[120] flex h-dvh w-[85vw] max-w-[320px] flex-col overflow-hidden bg-white shadow-2xl transition-transform duration-300 ease-out ${
+                  show ? "translate-x-0" : "translate-x-full"
+                }`}
+              >
+                {/* drawer header */}
+                <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E6E1D8] px-5 py-4">
+                  <Link
+                    to="/"
+                    onClick={closeDrawer}
+                    aria-label="UOMO home"
+                    className="min-w-0 cursor-pointer"
+                  >
+                    <Image
+                      imgSrc={logo}
+                      className="h-6 w-auto object-contain sm:h-7"
+                      imgAlt="UOMO"
+                    />
+                  </Link>
+                  <Button
+                    btnText={<X size={20} strokeWidth={1.75} />}
+                    onClick={closeDrawer}
+                    className="flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-[#171512] transition-colors duration-200 hover:bg-[#F7F5F2]"
+                    aria-label="Close navigation menu"
+                  />
+                </div>
+
+                {/* quick actions */}
+                <div className="shrink-0 px-5 pt-4">
+                  <div className="grid grid-cols-4 gap-1 rounded-xl bg-[#F7F5F2] p-2">
+                    <Button
+                      btnText={<Search size={19} strokeWidth={1.75} />}
+                      onClick={toggleDrawerSearch}
+                      className="flex min-h-[44px] min-w-[44px] w-full items-center justify-center rounded-lg border-0 bg-transparent p-0 text-[#171512] transition-colors duration-200 hover:bg-white"
+                      aria-label="Toggle product search"
+                      aria-expanded={drawerSearchOpen}
+                    />
+                    <Link
+                      to={user ? "/profile" : "/login"}
+                      onClick={closeDrawer}
+                      aria-label="Account"
+                      className="flex min-h-[44px] min-w-[44px] w-full cursor-pointer items-center justify-center rounded-lg text-[#171512] transition-colors duration-200 hover:bg-white"
+                    >
+                      <UserRound size={19} strokeWidth={1.75} />
+                    </Link>
+                    <Link
+                      to="/wishlist"
+                      onClick={closeDrawer}
+                      aria-label={`Wishlist, ${wishlistCount} items`}
+                      className="flex min-h-[44px] min-w-[44px] w-full cursor-pointer items-center justify-center rounded-lg text-[#171512] transition-colors duration-200 hover:bg-white"
+                    >
+                      <span className="relative inline-flex items-center justify-center">
+                        <Heart size={19} strokeWidth={1.75} />
+                        <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-[#C32929] text-white text-[10px] font-semibold flex items-center justify-center leading-none">
+                          {wishlistCount}
+                        </span>
+                      </span>
+                    </Link>
+                    <Button
+                      btnText={
+                        <span className="relative inline-flex items-center justify-center">
+                          <ShoppingBag size={19} strokeWidth={1.75} />
+                          <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-[#C32929] text-white text-[10px] font-semibold flex items-center justify-center leading-none">
+                            {cartCount}
+                          </span>
+                        </span>
+                      }
+                      onClick={openCartFromMobileMenu}
+                      className="flex min-h-[44px] min-w-[44px] w-full items-center justify-center rounded-lg border-0 bg-transparent p-0 text-[#171512] transition-colors duration-200 hover:bg-white"
+                      aria-label={`Shopping cart, ${cartCount} items`}
+                      aria-expanded={showCart}
+                    />
+                  </div>
+                </div>
+
+                {/* inline search */}
+                {drawerSearchOpen && (
+                  <div className="shrink-0 px-5 pt-3">
+                    <form
+                      onSubmit={submitSearch}
+                      className="flex min-w-0 items-center gap-2 rounded-xl border border-[#E6E1D8] bg-[#F7F5F2] px-3 py-2"
+                    >
+                      <input
+                        autoFocus
+                        value={searchQuery}
+                        onChange={(event) => setSearchQuery(event.target.value)}
+                        type="text"
+                        placeholder="SEARCH PRODUCTS"
+                        aria-label="Search products"
+                        className="min-w-0 flex-1 bg-transparent py-1 font-sans text-[12px] text-[#171512] outline-none placeholder:text-[#8A8178] [&::-webkit-search-cancel-button]:hidden"
+                      />
+                      <Button
+                        type="submit"
+                        btnText={<ArrowRight size={16} strokeWidth={1.75} />}
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-0 bg-[#171512] p-0 text-white transition-colors duration-200 hover:bg-[#C32929]"
+                        aria-label="Submit search"
+                      />
+                      <Button
+                        btnText={<X size={16} strokeWidth={1.75} />}
+                        onClick={handleDrawerSearchClear}
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-[#171512] transition-colors duration-200 hover:bg-white"
+                        aria-label={
+                          searchQuery.trim()
+                            ? "Clear search"
+                            : "Close search"
+                        }
+                      />
+                    </form>
+                    {normalizedSearch && (
+                      <div className="mt-2 max-h-60 overflow-y-auto divide-y divide-[#E6E1D8] rounded-xl border border-[#E6E1D8] bg-white">
+                        {drawerSearchResults.length > 0 ? (
+                          drawerSearchResults.map((product) => {
+                            const productImage =
+                              product.images?.[0] || product.thumbnail;
+
+                            return (
+                              <Button
+                                key={product.id}
+                                btnText={
+                                  <span className="flex w-full min-w-0 items-center gap-3 text-left">
+                                    <Image
+                                      imgSrc={productImage}
+                                      imgAlt={product.title}
+                                      className="h-10 w-10 shrink-0 rounded-md object-cover"
+                                    />
+                                    <span className="min-w-0 flex-1">
+                                      <span className="block truncate font-sans text-[12px] font-medium text-[#171512]">
+                                        {product.title}
+                                      </span>
+                                      <span className="mt-0.5 block font-sans text-[11px] font-medium text-[#C32929]">
+                                        {`$${Number(
+                                          product.offerPrice ??
+                                            product.price ??
+                                            0,
+                                        ).toFixed(2)}`}
+                                      </span>
+                                    </span>
+                                  </span>
+                                }
+                                onClick={() =>
+                                  selectDrawerSearchProduct(product)
+                                }
+                                className="flex w-full items-center border-0 bg-transparent px-3 py-2.5 transition-colors duration-200 hover:bg-[#F7F5F2]"
+                              />
+                            );
+                          })
+                        ) : (
+                          <p className="px-3 py-4 text-center font-sans text-[12px] text-[#8A8178]">
+                            No products found
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* scrollable navigation */}
+                <nav className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+                  <ul className="flex flex-col">
+                    <li className="border-b border-[#EFEAE2]">
+                      <Link
+                        to="/"
+                        onClick={closeDrawer}
+                        className="flex w-full cursor-pointer items-center justify-between py-4 font-sans text-[13px] font-medium uppercase tracking-[0.14em] text-[#171512] transition-colors duration-200 hover:text-[#C32929]"
+                      >
+                        HOME
+                        <MdKeyboardArrowRight
+                          size={18}
+                          className="text-[#B4ADA3]"
+                        />
+                      </Link>
+                    </li>
+                    <li className="border-b border-[#EFEAE2]">
+                      <Link
+                        to="/shop"
+                        onClick={closeDrawer}
+                        className="flex w-full cursor-pointer items-center justify-between py-4 font-sans text-[13px] font-medium uppercase tracking-[0.14em] text-[#171512] transition-colors duration-200 hover:text-[#C32929]"
+                      >
+                        SHOP
+                        <MdKeyboardArrowRight
+                          size={18}
+                          className="text-[#B4ADA3]"
+                        />
+                      </Link>
+                    </li>
+                    <li className="border-b border-[#EFEAE2]">
+                      <Link
+                        to="/blog"
+                        onClick={closeDrawer}
+                        className="flex w-full cursor-pointer items-center justify-between py-4 font-sans text-[13px] font-medium uppercase tracking-[0.14em] text-[#171512] transition-colors duration-200 hover:text-[#C32929]"
+                      >
+                        JOURNAL
+                        <MdKeyboardArrowRight
+                          size={18}
+                          className="text-[#B4ADA3]"
+                        />
+                      </Link>
+                    </li>
+                    <li className="border-b border-[#EFEAE2]">
+                      <Button
+                        btnText={
+                          <span className="flex w-full items-center justify-between">
+                            PAGES
+                            <MdKeyboardArrowRight
+                              size={18}
+                              className={`text-[#B4ADA3] transition-transform duration-200 ${
+                                activeMenu === "pages" ? "rotate-90" : ""
+                              }`}
+                            />
+                          </span>
+                        }
+                        onClick={() =>
+                          setActiveMenu((current) =>
+                            current === "pages" ? "main" : "pages",
+                          )
+                        }
+                        className="flex w-full items-center justify-between py-4 text-left font-sans text-[13px] font-medium uppercase tracking-[0.14em] text-[#171512] transition-colors duration-200 hover:text-[#C32929]"
+                        aria-expanded={activeMenu === "pages"}
+                        aria-controls="mobile-pages-menu"
+                      />
+                      {activeMenu === "pages" && (
+                        <ul
+                          id="mobile-pages-menu"
+                          className="mb-3 ml-1 flex flex-col gap-y-1 border-l border-[#E6E1D8] pl-4"
+                        >
+                          <li>
+                            <Link
+                              to="/about"
+                              onClick={closeDrawer}
+                              className="block cursor-pointer py-2 font-sans text-[12px] font-normal tracking-[0.04em] text-[#4A443D] transition-colors duration-200 hover:text-[#C32929]"
+                            >
+                              About Us
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              to="/locator"
+                              onClick={closeDrawer}
+                              className="block cursor-pointer py-2 font-sans text-[12px] font-normal tracking-[0.04em] text-[#4A443D] transition-colors duration-200 hover:text-[#C32929]"
+                            >
+                              Store Locator
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              to="/tracking"
+                              onClick={closeDrawer}
+                              className="block cursor-pointer py-2 font-sans text-[12px] font-normal tracking-[0.04em] text-[#4A443D] transition-colors duration-200 hover:text-[#C32929]"
+                            >
+                              Order Tracking
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              to="/faq"
+                              onClick={closeDrawer}
+                              className="block cursor-pointer py-2 font-sans text-[12px] font-normal tracking-[0.04em] text-[#4A443D] transition-colors duration-200 hover:text-[#C32929]"
+                            >
+                              FAQ &amp; Shipping
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              to="/terms"
+                              onClick={closeDrawer}
+                              className="block cursor-pointer py-2 font-sans text-[12px] font-normal tracking-[0.04em] text-[#4A443D] transition-colors duration-200 hover:text-[#C32929]"
+                            >
+                              Terms &amp; Conditions
+                            </Link>
+                          </li>
+                        </ul>
+                      )}
+                    </li>
+                    <li className="border-b border-[#EFEAE2]">
+                      <Link
+                        to="/contact"
+                        onClick={closeDrawer}
+                        className="flex w-full cursor-pointer items-center justify-between py-4 font-sans text-[13px] font-medium uppercase tracking-[0.14em] text-[#171512] transition-colors duration-200 hover:text-[#C32929]"
+                      >
+                        CONTACT
+                        <MdKeyboardArrowRight
+                          size={18}
+                          className="text-[#B4ADA3]"
+                        />
+                      </Link>
+                    </li>
+                  </ul>
+                </nav>
+
+                {/* drawer footer */}
+                <div className="shrink-0 border-t border-[#E6E1D8] px-5 py-4">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-2 text-[#171512]">
+                    <Button
+                      btnText={<FaFacebookF size={15} />}
+                      className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border-0 bg-transparent p-0 text-[#171512] transition-colors duration-200 hover:bg-[#F7F5F2] hover:text-[#C32929]"
+                      aria-label="Facebook"
+                    />
+                    <Button
+                      btnText={<FaTwitter size={15} />}
+                      className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border-0 bg-transparent p-0 text-[#171512] transition-colors duration-200 hover:bg-[#F7F5F2] hover:text-[#C32929]"
+                      aria-label="Twitter"
+                    />
+                    <Button
+                      btnText={<FaInstagram size={15} />}
+                      className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border-0 bg-transparent p-0 text-[#171512] transition-colors duration-200 hover:bg-[#F7F5F2] hover:text-[#C32929]"
+                      aria-label="Instagram"
+                    />
+                    <Button
+                      btnText={<FaYoutube size={15} />}
+                      className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border-0 bg-transparent p-0 text-[#171512] transition-colors duration-200 hover:bg-[#F7F5F2] hover:text-[#C32929]"
+                      aria-label="YouTube"
+                    />
+                    <Button
+                      btnText={<FaPinterest size={15} />}
+                      className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border-0 bg-transparent p-0 text-[#171512] transition-colors duration-200 hover:bg-[#F7F5F2] hover:text-[#C32929]"
+                      aria-label="Pinterest"
+                    />
+                  </div>
+                </div>
+              </aside>
               {showSearch && (
                 <div
                   ref={mobileSearchRef}

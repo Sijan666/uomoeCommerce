@@ -40,7 +40,7 @@ const CartDrawer = ({ open, onClose }) => {
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex justify-end bg-[#171512]/50 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[130] flex justify-end bg-[#171512]/50 backdrop-blur-[2px]"
       role="presentation"
       onClick={onClose}
     >
@@ -58,7 +58,7 @@ const CartDrawer = ({ open, onClose }) => {
               btnText={<FiX aria-hidden="true" className="h-4 w-4" />}
               aria-label="Close shopping bag"
               onClick={onClose}
-              className="rounded-full border border-[#DCD7CF] bg-white p-1.5 text-[#171512]"
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#DCD7CF] bg-white p-1.5 text-[#171512]"
             />
           </header>
 
